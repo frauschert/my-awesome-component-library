@@ -1,6 +1,7 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import { axe } from 'jest-axe'
 import FileUpload from './FileUpload'
 
 const defaultProps = {
@@ -58,9 +59,9 @@ describe('FileUpload', () => {
         ).not.toBeInTheDocument()
     })
 
-    it('calls onSelectFileClick when select file text is clicked', () => {
+    it('calls onSelectFileClick when select file button is clicked', () => {
         render(<FileUpload {...defaultProps} />)
-        fireEvent.click(screen.getByText('Select File'))
+        fireEvent.click(screen.getByRole('button', { name: 'Select File' }))
         expect(defaultProps.onSelectFileClick).toHaveBeenCalledTimes(1)
     })
 
@@ -92,5 +93,10 @@ describe('FileUpload', () => {
             </FileUpload>
         )
         expect(screen.getByTestId('hidden-input')).toBeInTheDocument()
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(<FileUpload {...defaultProps} />)
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

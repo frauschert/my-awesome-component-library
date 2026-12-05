@@ -1,5 +1,5 @@
 import React, { useEffect, ReactNode, useRef } from 'react'
-import { useLatestRef } from '../../utility/hooks/useLatestRef'
+import { useLatestRef } from '@frauschert/react-hooks'
 import './toast.scss'
 
 type ToastProps = {

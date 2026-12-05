@@ -241,25 +241,24 @@ import type {
     LoadingBoundaryProps,
     UseSpinnerReturn,
 } from './components/Spinner'
-import type { ReadOnlyAtom, WritableAtom } from './utility/atom'
-import { atom } from './utility/atom'
+import type { ReadOnlyAtom, WritableAtom } from '@frauschert/react-hooks'
 import {
+    atom,
     useAtom,
     useAtomValue,
     useSetAtom,
     useAtomSelector,
     useResetAtom,
-} from './utility/hooks/useAtom'
-import useDebounceEffect from './utility/hooks/useDebounceEffect'
-import usePrevious from './utility/hooks/usePrevious'
-import { useLocalStorage, useSessionStorage } from './utility/hooks/useStorage'
-import useOnClickOutside from './utility/hooks/useOnClickOutside'
-import useKeyPress from './utility/hooks/useKeyPress'
-import useOnScreen from './utility/hooks/useOnScreen'
-import useEventListener from './utility/hooks/useEventListener'
-import useSize from './utility/hooks/useSize'
-import useTimeout from './utility/hooks/useTimeout'
-import {
+    useDebounceEffect,
+    usePrevious,
+    useLocalStorage,
+    useSessionStorage,
+    useOnClickOutside,
+    useKeyPress,
+    useOnScreen,
+    useEventListener,
+    useSize,
+    useTimeout,
     useMediaQuery,
     useWhyDidYouUpdate,
     useCopyToClipboard,

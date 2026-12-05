@@ -1,8 +1,7 @@
 import React, { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { classNames } from '../../utility/classnames'
-import useFocusTrap from '../../utility/hooks/useFocusTrap'
-import useScrollLock from '../../utility/hooks/useScrollLock'
+import { useFocusTrap, useScrollLock } from '@frauschert/react-hooks'
 import './Drawer.scss'
 
 export interface DrawerProps {

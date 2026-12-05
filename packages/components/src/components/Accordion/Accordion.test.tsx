@@ -1,6 +1,7 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import { axe } from 'jest-axe'
 import Accordion, { AccordionItem } from './Accordion'
 
 const mockItems: AccordionItem[] = [
@@ -444,6 +445,15 @@ describe('Accordion', () => {
     describe('Performance', () => {
         it('uses React.memo to prevent unnecessary re-renders', () => {
             expect(Accordion.displayName).toBe('Accordion')
+        })
+    })
+
+    describe('Accessibility', () => {
+        it('has no accessibility violations', async () => {
+            const { container } = render(
+                <Accordion items={mockItems} defaultExpandedItems={['1']} />
+            )
+            expect(await axe(container)).toHaveNoViolations()
         })
     })
 })

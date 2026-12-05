@@ -1,15 +1,16 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { useAtom } from '../../utility/hooks/useAtom'
-import { atom } from '../../utility/atom'
+import {
+    atom,
+    useAtom,
+    useOnClickOutside,
+    useMenuPosition,
+} from '@frauschert/react-hooks'
 import { DropdownContext } from './context'
 import { DropdownMenuItem, DropdownMenuProps } from './types'
 import { classNames } from '../../utility/classnames'
 import Portal from '../Portal'
 import Input from '../Input'
 import Button from '../Button'
-import useOnClickOutside, {
-    useMenuPosition,
-} from '../../utility/hooks/useOnClickOutside'
 
 import './dropdown-menu.scss'
 

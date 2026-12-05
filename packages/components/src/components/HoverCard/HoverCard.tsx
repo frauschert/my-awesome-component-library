@@ -1,21 +1,14 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
 import ReactDOM from 'react-dom'
 import { classNames } from '../../utility/classnames'
+import {
+    FloatingPlacement,
+    FloatingPosition,
+    calculateFloatingPosition,
+} from '../../utility/floating'
 import './HoverCard.scss'
 
-export type HoverCardPlacement =
-    | 'top'
-    | 'top-start'
-    | 'top-end'
-    | 'bottom'
-    | 'bottom-start'
-    | 'bottom-end'
-    | 'left'
-    | 'left-start'
-    | 'left-end'
-    | 'right'
-    | 'right-start'
-    | 'right-end'
+export type HoverCardPlacement = FloatingPlacement
 
 export interface HoverCardProps {
     /** Rich content to display inside the card */
@@ -46,11 +39,6 @@ export interface HoverCardProps {
     zIndex?: number
 }
 
-interface Position {
-    top: number
-    left: number
-}
-
 function HoverCard({
     content,
     children,
@@ -74,7 +62,10 @@ function HoverCard({
     const cardRef = useRef<HTMLDivElement>(null)
     const openTimerRef = useRef<NodeJS.Timeout | null>(null)
     const closeTimerRef = useRef<NodeJS.Timeout | null>(null)
-    const [position, setPosition] = useState<Position>({ top: 0, left: 0 })
+    const [position, setPosition] = useState<FloatingPosition>({
+        top: 0,
+        left: 0,
+    })
 
     const setOpen = useCallback(
         (open: boolean) => {
@@ -127,100 +118,14 @@ function HoverCard({
 
     const calculatePosition = useCallback(() => {
         if (!triggerRef.current || !cardRef.current) return
-
-        const triggerRect = triggerRef.current.getBoundingClientRect()
-        const cardRect = cardRef.current.getBoundingClientRect()
-        const scrollX = window.scrollX
-        const scrollY = window.scrollY
-
-        let top = 0
-        let left = 0
-
-        switch (placement) {
-            case 'top':
-                top = triggerRect.top + scrollY - cardRect.height - offset
-                left =
-                    triggerRect.left +
-                    scrollX +
-                    triggerRect.width / 2 -
-                    cardRect.width / 2
-                break
-            case 'top-start':
-                top = triggerRect.top + scrollY - cardRect.height - offset
-                left = triggerRect.left + scrollX
-                break
-            case 'top-end':
-                top = triggerRect.top + scrollY - cardRect.height - offset
-                left = triggerRect.right + scrollX - cardRect.width
-                break
-            case 'bottom':
-                top = triggerRect.bottom + scrollY + offset
-                left =
-                    triggerRect.left +
-                    scrollX +
-                    triggerRect.width / 2 -
-                    cardRect.width / 2
-                break
-            case 'bottom-start':
-                top = triggerRect.bottom + scrollY + offset
-                left = triggerRect.left + scrollX
-                break
-            case 'bottom-end':
-                top = triggerRect.bottom + scrollY + offset
-                left = triggerRect.right + scrollX - cardRect.width
-                break
-            case 'left':
-                top =
-                    triggerRect.top +
-                    scrollY +
-                    triggerRect.height / 2 -
-                    cardRect.height / 2
-                left = triggerRect.left + scrollX - cardRect.width - offset
-                break
-            case 'left-start':
-                top = triggerRect.top + scrollY
-                left = triggerRect.left + scrollX - cardRect.width - offset
-                break
-            case 'left-end':
-                top = triggerRect.bottom + scrollY - cardRect.height
-                left = triggerRect.left + scrollX - cardRect.width - offset
-                break
-            case 'right':
-                top =
-                    triggerRect.top +
-                    scrollY +
-                    triggerRect.height / 2 -
-                    cardRect.height / 2
-                left = triggerRect.right + scrollX + offset
-                break
-            case 'right-start':
-                top = triggerRect.top + scrollY
-                left = triggerRect.right + scrollX + offset
-                break
-            case 'right-end':
-                top = triggerRect.bottom + scrollY - cardRect.height
-                left = triggerRect.right + scrollX + offset
-                break
-        }
-
-        // Keep within viewport bounds
-        const viewportWidth = window.innerWidth
-        const viewportHeight = window.innerHeight
-
-        if (left + cardRect.width > viewportWidth + scrollX) {
-            left = viewportWidth + scrollX - cardRect.width - 8
-        }
-        if (left < scrollX) {
-            left = scrollX + 8
-        }
-        if (top + cardRect.height > viewportHeight + scrollY) {
-            top = viewportHeight + scrollY - cardRect.height - 8
-        }
-        if (top < scrollY) {
-            top = scrollY + 8
-        }
-
-        setPosition({ top, left })
+        setPosition(
+            calculateFloatingPosition(
+                triggerRef.current,
+                cardRef.current,
+                placement,
+                offset
+            )
+        )
     }, [placement, offset])
 
     // Recalculate position when open

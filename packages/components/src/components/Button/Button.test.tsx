@@ -1,6 +1,7 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import { axe } from 'jest-axe'
 import Button from './Button'
 
 describe('Button', () => {
@@ -61,5 +62,18 @@ describe('Button', () => {
         )
         expect(screen.getByTestId('left')).toBeInTheDocument()
         expect(screen.getByTestId('right')).toBeInTheDocument()
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <div>
+                <Button variant="primary">Primary</Button>
+                <Button variant="secondary" disabled>
+                    Disabled
+                </Button>
+                <Button loading>Loading</Button>
+            </div>
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

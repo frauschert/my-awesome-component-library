@@ -1,5 +1,5 @@
 import React, { forwardRef, useMemo, useRef, useState } from 'react'
-import useDebounceEffect from '../../utility/hooks/useDebounceEffect'
+import { useDebounceEffect } from '@frauschert/react-hooks'
 import { InputProps } from './types'
 import uniqueId from '../../utility/uniqueId'
 

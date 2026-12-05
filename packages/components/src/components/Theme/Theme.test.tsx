@@ -1,6 +1,7 @@
 import React from 'react'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import { axe } from 'jest-axe'
 import ThemeProvider from './ThemeProvider'
 import ThemeSwitcher from './ThemeSwitcher'
 import { useTheme } from './ThemeContext'
@@ -308,6 +309,17 @@ describe('Theme System', () => {
 
             const select = screen.getByLabelText('Select theme')
             expect(select).toBeInTheDocument()
+        })
+
+        it('has no accessibility violations across variants', async () => {
+            const { container } = render(
+                <ThemeProvider>
+                    <ThemeSwitcher variant="buttons" />
+                    <ThemeSwitcher variant="select" />
+                    <ThemeSwitcher variant="toggle" />
+                </ThemeProvider>
+            )
+            expect(await axe(container)).toHaveNoViolations()
         })
     })
 })

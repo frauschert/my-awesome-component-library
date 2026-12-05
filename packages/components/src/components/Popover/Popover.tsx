@@ -1,21 +1,14 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
 import ReactDOM from 'react-dom'
 import { classNames } from '../../utility/classnames'
+import {
+    FloatingPlacement,
+    FloatingPosition,
+    calculateFloatingPosition,
+} from '../../utility/floating'
 import './Popover.scss'
 
-export type PopoverPlacement =
-    | 'top'
-    | 'top-start'
-    | 'top-end'
-    | 'bottom'
-    | 'bottom-start'
-    | 'bottom-end'
-    | 'left'
-    | 'left-start'
-    | 'left-end'
-    | 'right'
-    | 'right-start'
-    | 'right-end'
+export type PopoverPlacement = FloatingPlacement
 
 export type PopoverTrigger = 'click' | 'hover' | 'focus' | 'manual'
 
@@ -86,11 +79,6 @@ export interface PopoverProps {
     zIndex?: number
 }
 
-interface Position {
-    top: number
-    left: number
-}
-
 function Popover({
     content,
     children,
@@ -117,7 +105,10 @@ function Popover({
     const popoverRef = useRef<HTMLDivElement>(null)
     const enterTimerRef = useRef<NodeJS.Timeout | null>(null)
     const leaveTimerRef = useRef<NodeJS.Timeout | null>(null)
-    const [position, setPosition] = useState<Position>({ top: 0, left: 0 })
+    const [position, setPosition] = useState<FloatingPosition>({
+        top: 0,
+        left: 0,
+    })
 
     const setOpen = useCallback(
         (open: boolean) => {
@@ -133,101 +124,14 @@ function Popover({
 
     const calculatePosition = useCallback(() => {
         if (!triggerRef.current || !popoverRef.current) return
-
-        const triggerRect = triggerRef.current.getBoundingClientRect()
-        const popoverRect = popoverRef.current.getBoundingClientRect()
-        const scrollX = window.scrollX
-        const scrollY = window.scrollY
-
-        let top = 0
-        let left = 0
-
-        // Calculate base position
-        switch (placement) {
-            case 'top':
-                top = triggerRect.top + scrollY - popoverRect.height - offset
-                left =
-                    triggerRect.left +
-                    scrollX +
-                    triggerRect.width / 2 -
-                    popoverRect.width / 2
-                break
-            case 'top-start':
-                top = triggerRect.top + scrollY - popoverRect.height - offset
-                left = triggerRect.left + scrollX
-                break
-            case 'top-end':
-                top = triggerRect.top + scrollY - popoverRect.height - offset
-                left = triggerRect.right + scrollX - popoverRect.width
-                break
-            case 'bottom':
-                top = triggerRect.bottom + scrollY + offset
-                left =
-                    triggerRect.left +
-                    scrollX +
-                    triggerRect.width / 2 -
-                    popoverRect.width / 2
-                break
-            case 'bottom-start':
-                top = triggerRect.bottom + scrollY + offset
-                left = triggerRect.left + scrollX
-                break
-            case 'bottom-end':
-                top = triggerRect.bottom + scrollY + offset
-                left = triggerRect.right + scrollX - popoverRect.width
-                break
-            case 'left':
-                top =
-                    triggerRect.top +
-                    scrollY +
-                    triggerRect.height / 2 -
-                    popoverRect.height / 2
-                left = triggerRect.left + scrollX - popoverRect.width - offset
-                break
-            case 'left-start':
-                top = triggerRect.top + scrollY
-                left = triggerRect.left + scrollX - popoverRect.width - offset
-                break
-            case 'left-end':
-                top = triggerRect.bottom + scrollY - popoverRect.height
-                left = triggerRect.left + scrollX - popoverRect.width - offset
-                break
-            case 'right':
-                top =
-                    triggerRect.top +
-                    scrollY +
-                    triggerRect.height / 2 -
-                    popoverRect.height / 2
-                left = triggerRect.right + scrollX + offset
-                break
-            case 'right-start':
-                top = triggerRect.top + scrollY
-                left = triggerRect.right + scrollX + offset
-                break
-            case 'right-end':
-                top = triggerRect.bottom + scrollY - popoverRect.height
-                left = triggerRect.right + scrollX + offset
-                break
-        }
-
-        // Keep within viewport bounds
-        const viewportWidth = window.innerWidth
-        const viewportHeight = window.innerHeight
-
-        if (left + popoverRect.width > viewportWidth + scrollX) {
-            left = viewportWidth + scrollX - popoverRect.width - 8
-        }
-        if (left < scrollX) {
-            left = scrollX + 8
-        }
-        if (top + popoverRect.height > viewportHeight + scrollY) {
-            top = viewportHeight + scrollY - popoverRect.height - 8
-        }
-        if (top < scrollY) {
-            top = scrollY + 8
-        }
-
-        setPosition({ top, left })
+        setPosition(
+            calculateFloatingPosition(
+                triggerRef.current,
+                popoverRef.current,
+                placement,
+                offset
+            )
+        )
     }, [placement, offset])
 
     // Update position when open or window resizes

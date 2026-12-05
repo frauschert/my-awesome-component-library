@@ -1,6 +1,6 @@
 import React, { BaseSyntheticEvent } from 'react'
 
-import useFileUpload from '../../utility/hooks/useFileUpload'
+import { useFileUpload } from '@frauschert/react-hooks'
 import FileUpload from './FileUpload'
 
 import './fileupload.scss'

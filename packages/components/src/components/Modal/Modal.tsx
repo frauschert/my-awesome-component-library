@@ -7,8 +7,7 @@ import React, {
 } from 'react'
 import Portal from '../Portal'
 import Button from '../Button'
-import useFocusTrap from '../../utility/hooks/useFocusTrap'
-import useScrollLock from '../../utility/hooks/useScrollLock'
+import { useFocusTrap, useScrollLock } from '@frauschert/react-hooks'
 import './modal.scss'
 
 export type ModalProps = PropsWithChildren<{
