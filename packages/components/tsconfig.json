@@ -3,8 +3,11 @@
         "target": "es6",
         "outDir": "lib",
         "lib": ["dom", "dom.iterable", "esnext"],
+        "composite": true,
         "declaration": true,
         "declarationDir": "lib",
+        "emitDeclarationOnly": true,
+        "tsBuildInfoFile": "lib/.tsbuildinfo",
         "allowJs": true,
         "skipLibCheck": true,
         "esModuleInterop": true,
@@ -15,12 +18,12 @@
         "moduleResolution": "bundler",
         "resolveJsonModule": true,
         "isolatedModules": true,
-        "noEmit": true,
         "jsx": "react",
         "paths": {
             "@frauschert/react-hooks": ["../hooks/src/index.ts"]
         }
     },
+    "references": [{ "path": "../hooks" }],
     "include": ["src", "src/custom.d.ts"],
     "exclude": [
         "node_modules",

@@ -1,5 +1,6 @@
 import type { StorybookConfig } from '@storybook/react-vite'
 import { mergeConfig } from 'vite'
+import svgr from 'vite-plugin-svgr'
 
 const config: StorybookConfig = {
     // Required
@@ -10,24 +11,7 @@ const config: StorybookConfig = {
 
     async viteFinal(config) {
         return mergeConfig(config, {
-            plugins: [
-                {
-                    name: 'svg-react-component',
-                    transform(code, id) {
-                        if (id.endsWith('.svg')) {
-                            return {
-                                code: `
-                                    import React from 'react';
-                                    export default React.forwardRef((props, ref) => 
-                                        React.createElement('svg', { ...props, ref, 'data-testid': 'svg-mock' })
-                                    );
-                                `,
-                                map: null,
-                            }
-                        }
-                    },
-                },
-            ],
+            plugins: [svgr()],
         })
     },
 }

@@ -1,5 +1,14 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
 import { classNames } from '../../utility/classnames'
+import {
+    CalendarDateFormat,
+    DAYS,
+    MONTHS,
+    formatCalendarDate as formatSingleDate,
+    getDaysInMonth,
+    isDateOutOfBounds,
+    isSameDay,
+} from '../../utility/calendar'
 import './DateRangePicker.scss'
 
 export interface DateRange {
@@ -35,61 +44,7 @@ export interface DateRangePickerProps {
     /** Custom className */
     className?: string
     /** Date format */
-    dateFormat?: 'MM/DD/YYYY' | 'DD/MM/YYYY' | 'YYYY-MM-DD'
-}
-
-const DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
-const MONTHS = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-]
-
-function isSameDay(a: Date, b: Date): boolean {
-    return (
-        a.getDate() === b.getDate() &&
-        a.getMonth() === b.getMonth() &&
-        a.getFullYear() === b.getFullYear()
-    )
-}
-
-function formatSingleDate(date: Date, fmt: string): string {
-    const d = date.getDate().toString().padStart(2, '0')
-    const m = (date.getMonth() + 1).toString().padStart(2, '0')
-    const y = date.getFullYear()
-    if (fmt === 'DD/MM/YYYY') return `${d}/${m}/${y}`
-    if (fmt === 'YYYY-MM-DD') return `${y}-${m}-${d}`
-    return `${m}/${d}/${y}`
-}
-
-function getDaysInMonth(year: number, month: number): Date[] {
-    const firstDay = new Date(year, month, 1)
-    const lastDay = new Date(year, month + 1, 0)
-    const daysInMonth = lastDay.getDate()
-    const startDow = firstDay.getDay()
-    const days: Date[] = []
-
-    const prevLast = new Date(year, month, 0).getDate()
-    for (let i = startDow - 1; i >= 0; i--) {
-        days.push(new Date(year, month - 1, prevLast - i))
-    }
-    for (let i = 1; i <= daysInMonth; i++) {
-        days.push(new Date(year, month, i))
-    }
-    const remaining = 42 - days.length
-    for (let i = 1; i <= remaining; i++) {
-        days.push(new Date(year, month + 1, i))
-    }
-    return days
+    dateFormat?: CalendarDateFormat
 }
 
 const DateRangePicker: React.FC<DateRangePickerProps> = ({
@@ -150,11 +105,8 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
         [isControlled, onChange]
     )
 
-    const isDateDisabled = (date: Date): boolean => {
-        if (minDate && date < minDate) return true
-        if (maxDate && date > maxDate) return true
-        return false
-    }
+    const isDateDisabled = (date: Date): boolean =>
+        isDateOutOfBounds(date, minDate, maxDate)
 
     const handleDayClick = (date: Date) => {
         if (isDateDisabled(date)) return

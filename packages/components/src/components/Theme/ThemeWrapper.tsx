@@ -36,18 +36,21 @@ export function ThemeWrapper({ children }: { children: React.ReactNode }) {
                 savedTheme === 'dark' ||
                 savedTheme === 'auto')
         ) {
-            setState?.({
+            setState?.((prev) => ({
+                ...prev,
                 theme: savedTheme,
-                resolvedTheme: 'light',
-                systemTheme: 'light',
-            })
+            }))
         }
     }, [setState])
 
     // Calculate resolved theme
     useEffect(() => {
         const resolvedTheme = state.theme === 'auto' ? systemTheme : state.theme
-        setState?.((prev) => ({ ...prev, resolvedTheme }))
+        setState?.((prev) =>
+            prev.resolvedTheme === resolvedTheme
+                ? prev
+                : { ...prev, resolvedTheme }
+        )
     }, [state.theme, systemTheme, setState])
 
     // Apply theme to DOM and save to localStorage

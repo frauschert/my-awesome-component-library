@@ -1,5 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { classNames } from '../../utility/classnames'
+import {
+    CalendarDateFormat,
+    DAYS,
+    MONTHS,
+    formatCalendarDate,
+    getDaysInMonth,
+    isDateOutOfBounds,
+    isSameDay,
+} from '../../utility/calendar'
 import './DatePicker.scss'
 
 export interface DatePickerProps {
@@ -28,24 +37,8 @@ export interface DatePickerProps {
     /** Custom className */
     className?: string
     /** Date format display (not for parsing) */
-    dateFormat?: 'MM/DD/YYYY' | 'DD/MM/YYYY' | 'YYYY-MM-DD'
+    dateFormat?: CalendarDateFormat
 }
-
-const DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
-const MONTHS = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-]
 
 export const DatePicker: React.FC<DatePickerProps> = ({
     value,
@@ -83,65 +76,11 @@ export const DatePicker: React.FC<DatePickerProps> = ({
         }
     }, [isOpen])
 
-    const formatDate = (date: Date | undefined): string => {
-        if (!date) return ''
+    const formatDate = (date: Date | undefined): string =>
+        formatCalendarDate(date, dateFormat)
 
-        const day = date.getDate().toString().padStart(2, '0')
-        const month = (date.getMonth() + 1).toString().padStart(2, '0')
-        const year = date.getFullYear()
-
-        switch (dateFormat) {
-            case 'DD/MM/YYYY':
-                return `${day}/${month}/${year}`
-            case 'YYYY-MM-DD':
-                return `${year}-${month}-${day}`
-            case 'MM/DD/YYYY':
-            default:
-                return `${month}/${day}/${year}`
-        }
-    }
-
-    const isSameDay = (date1: Date, date2: Date): boolean => {
-        return (
-            date1.getDate() === date2.getDate() &&
-            date1.getMonth() === date2.getMonth() &&
-            date1.getFullYear() === date2.getFullYear()
-        )
-    }
-
-    const isDateDisabled = (date: Date): boolean => {
-        if (minDate && date < minDate) return true
-        if (maxDate && date > maxDate) return true
-        return false
-    }
-
-    const getDaysInMonth = (year: number, month: number): Date[] => {
-        const firstDay = new Date(year, month, 1)
-        const lastDay = new Date(year, month + 1, 0)
-        const daysInMonth = lastDay.getDate()
-        const startingDayOfWeek = firstDay.getDay()
-
-        const days: Date[] = []
-
-        // Previous month days
-        const prevMonthLastDay = new Date(year, month, 0).getDate()
-        for (let i = startingDayOfWeek - 1; i >= 0; i--) {
-            days.push(new Date(year, month - 1, prevMonthLastDay - i))
-        }
-
-        // Current month days
-        for (let i = 1; i <= daysInMonth; i++) {
-            days.push(new Date(year, month, i))
-        }
-
-        // Next month days
-        const remainingDays = 42 - days.length // 6 rows * 7 days
-        for (let i = 1; i <= remainingDays; i++) {
-            days.push(new Date(year, month + 1, i))
-        }
-
-        return days
-    }
+    const isDateDisabled = (date: Date): boolean =>
+        isDateOutOfBounds(date, minDate, maxDate)
 
     const handleDateSelect = (date: Date) => {
         if (isDateDisabled(date)) return

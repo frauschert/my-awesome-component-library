@@ -18,11 +18,10 @@ const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
     const [{ theme, resolvedTheme }, setTheme] = useTheme()
 
     const handleChange = (newTheme: ThemeKey) => {
-        setTheme?.({
+        setTheme?.((prev) => ({
+            ...prev,
             theme: newTheme,
-            resolvedTheme,
-            systemTheme: resolvedTheme,
-        })
+        }))
     }
 
     if (variant === 'select') {
@@ -45,38 +44,13 @@ const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
         const isLight = resolvedTheme === 'light'
         return (
             <button
+                type="button"
                 className={`theme-switcher-toggle theme-switcher-toggle--${size} ${className}`}
                 onClick={() => handleChange(isLight ? 'dark' : 'light')}
                 aria-label={`Switch to ${isLight ? 'dark' : 'light'} theme`}
                 title={`Switch to ${isLight ? 'dark' : 'light'} theme`}
             >
-                {isLight ? (
-                    <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                    >
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                    </svg>
-                ) : (
-                    <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                    >
-                        <circle cx="12" cy="12" r="5" />
-                        <line x1="12" y1="1" x2="12" y2="3" />
-                        <line x1="12" y1="21" x2="12" y2="23" />
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-                        <line x1="1" y1="12" x2="3" y2="12" />
-                        <line x1="21" y1="12" x2="23" y2="12" />
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-                    </svg>
-                )}
+                {isLight ? <DarkIcon /> : <LightIcon />}
             </button>
         )
     }
@@ -90,9 +64,10 @@ const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
         >
             {Object.entries(themes).map(([key, value]) => {
                 const isActive = theme === value
-                const Icon = getThemeIcon(value)
+                const Icon = THEME_ICONS[value as ThemeKey]
                 return (
                     <button
+                        type="button"
                         key={key}
                         className={`theme-switcher__button ${
                             isActive ? 'theme-switcher__button--active' : ''
@@ -104,7 +79,7 @@ const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
                             key.charAt(0).toUpperCase() + key.slice(1)
                         } theme`}
                     >
-                        <Icon />
+                        {Icon ? <Icon /> : null}
                         {showLabels && (
                             <span className="theme-switcher__label">
                                 {key.charAt(0).toUpperCase() + key.slice(1)}
@@ -117,60 +92,61 @@ const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
     )
 }
 
-// Icon components for each theme
-const getThemeIcon = (theme: string) => {
-    switch (theme) {
-        case 'light':
-            return () => (
-                <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                >
-                    <circle cx="12" cy="12" r="5" />
-                    <line x1="12" y1="1" x2="12" y2="3" />
-                    <line x1="12" y1="21" x2="12" y2="23" />
-                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-                    <line x1="1" y1="12" x2="3" y2="12" />
-                    <line x1="21" y1="12" x2="23" y2="12" />
-                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-                </svg>
-            )
-        case 'dark':
-            return () => (
-                <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                >
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                </svg>
-            )
-        case 'auto':
-            return () => (
-                <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                >
-                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                    <line x1="9" y1="3" x2="9" y2="21" />
-                </svg>
-            )
-        default:
-            return () => null
-    }
+const LightIcon: React.FC = () => (
+    <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+    >
+        <circle cx="12" cy="12" r="5" />
+        <line x1="12" y1="1" x2="12" y2="3" />
+        <line x1="12" y1="21" x2="12" y2="23" />
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+        <line x1="1" y1="12" x2="3" y2="12" />
+        <line x1="21" y1="12" x2="23" y2="12" />
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+    </svg>
+)
+
+const DarkIcon: React.FC = () => (
+    <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+    >
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+    </svg>
+)
+
+const AutoIcon: React.FC = () => (
+    <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+    >
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+        <line x1="9" y1="3" x2="9" y2="21" />
+    </svg>
+)
+
+const THEME_ICONS: Record<ThemeKey, React.FC> = {
+    light: LightIcon,
+    dark: DarkIcon,
+    auto: AutoIcon,
 }
 
 export default ThemeSwitcher
