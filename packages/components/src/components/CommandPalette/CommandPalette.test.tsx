@@ -74,4 +74,10 @@ describe('CommandPalette', () => {
         fireEvent.keyDown(window, { key: 'k', ctrlKey: true })
         expect(screen.getByRole('dialog')).toBeInTheDocument()
     })
+
+    it('does not open on plain "k" without modifier key', () => {
+        render(<CommandPalette commands={commands} />)
+        fireEvent.keyDown(window, { key: 'k' })
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
 })

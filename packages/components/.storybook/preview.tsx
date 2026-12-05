@@ -2,6 +2,7 @@ import type { Preview } from '@storybook/react-vite'
 import React, { useEffect } from 'react'
 import { Provider } from '../src/components/Theme/ThemeContext'
 import type { ThemeKey } from '../src/components/Theme/ThemeContext'
+import '../src/styles/_theme-vars.scss'
 
 // Import Inter font
 import '@fontsource/inter/300.css'

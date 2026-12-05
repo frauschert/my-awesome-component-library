@@ -1,5 +1,4 @@
 @use '../../styles/colors' as *;
-@use '../../styles/theme-vars';
 
 // CSS Custom Properties for easy theming
 .contextmenu {
@@ -124,7 +123,7 @@
     position: relative;
 
     &::after {
-        content: '▶';
+        content: 'â–¶';
         font-size: calc(var(--contextmenu-font-size) * 0.8);
         color: var(--contextmenu-shortcut);
         margin-left: auto;

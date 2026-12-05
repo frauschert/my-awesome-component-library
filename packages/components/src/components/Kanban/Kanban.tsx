@@ -10,7 +10,7 @@ export interface KanbanCard {
     assignee?: string
     priority?: 'low' | 'medium' | 'high'
     dueDate?: string
-    metadata?: Record<string, any>
+    metadata?: Record<string, unknown>
 }
 
 export interface KanbanColumn {

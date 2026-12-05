@@ -393,4 +393,22 @@ describe('RichTextEditor', () => {
             expect(editor).toHaveFocus()
         })
     })
+
+    describe('XSS Sanitization', () => {
+        it('strips script tags, event handlers, and javascript URLs by default', () => {
+            render(
+                <RichTextEditor
+                    value={
+                        '<p>Safe <b>text</b></p><script>alert(1)</script><img src="x" onerror="alert(2)" /><a href="javascript:alert(3)">Link</a>'
+                    }
+                />
+            )
+            const editor = screen.getByRole('textbox')
+
+            expect(editor.querySelector('script')).toBeNull()
+            expect(editor.innerHTML).not.toContain('onerror')
+            expect(editor.innerHTML).not.toContain('javascript:')
+            expect(editor.querySelector('b')).toHaveTextContent('text')
+        })
+    })
 })

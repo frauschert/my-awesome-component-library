@@ -1,3 +1,4 @@
+import './styles/_theme-vars.scss'
 import Button from './components/Button'
 import type {
     ButtonProps,
