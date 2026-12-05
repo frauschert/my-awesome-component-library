@@ -9,13 +9,12 @@ export default [
     // Global ignores
     {
         ignores: [
-            'lib/**',
-            'storybook-static/**',
-            'node_modules/**',
-            'coverage/**',
-            '*.config.js',
-            '*.config.mjs',
-            'rollup.config.mjs',
+            '**/lib/**',
+            '**/storybook-static/**',
+            '**/node_modules/**',
+            '**/coverage/**',
+            '**/*.config.js',
+            '**/*.config.mjs',
             'babel.config.js',
         ],
     },
@@ -60,7 +59,7 @@ export default [
 
     // TypeScript and React files
     {
-        files: ['src/**/*.{ts,tsx}'],
+        files: ['packages/*/src/**/*.{ts,tsx}', 'src/**/*.{ts,tsx}'],
         ignores: [
             '**/*.stories.{ts,tsx}',
             '**/*.test.{ts,tsx}',
@@ -74,7 +73,11 @@ export default [
                 ecmaFeatures: {
                     jsx: true,
                 },
-                project: './tsconfig.json',
+                project: [
+                    './packages/hooks/tsconfig.json',
+                    './packages/components/tsconfig.json',
+                ],
+                tsconfigRootDir: import.meta.dirname,
             },
             globals: {
                 React: 'readonly',
@@ -140,10 +143,10 @@ export default [
     // Configuration and mock files (without type-aware linting)
     {
         files: [
-            '.storybook/**/*.{ts,js,mjs}',
-            'jest.config.ts',
-            '__mocks__/**/*.{ts,js}',
-            '*.config.{ts,js,mjs}',
+            '**/.storybook/**/*.{ts,tsx,js,mjs}',
+            '**/jest.config.ts',
+            '**/__mocks__/**/*.{ts,js}',
+            '**/*.config.{ts,js,mjs}',
         ],
         languageOptions: {
             parser: tsParser,

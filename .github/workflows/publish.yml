@@ -20,6 +20,9 @@ jobs:
             - name: Install dependencies
               run: yarn install --frozen-lockfile
 
+            - name: Lint
+              run: yarn lint
+
             - name: Build hooks package
               run: yarn workspace @frauschert/react-hooks build
 
@@ -53,7 +56,7 @@ jobs:
               run: yarn install --frozen-lockfile
 
             - name: Build packages
-              run: yarn build
+              run: yarn workspace @frauschert/react-hooks build && yarn workspace @frauschert/my-awesome-component-library build
 
             - name: Publish @frauschert/react-hooks to GitHub Packages
               run: npm publish
@@ -85,7 +88,7 @@ jobs:
               run: yarn install --frozen-lockfile
 
             - name: Build packages
-              run: yarn build
+              run: yarn workspace @frauschert/react-hooks build && yarn workspace @frauschert/my-awesome-component-library build
 
             - name: Publish @frauschert/react-hooks to npm.org
               run: npm publish --access public --registry https://registry.npmjs.org

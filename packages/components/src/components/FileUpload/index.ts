@@ -1,4 +1,6 @@
-import * as FileUpload from './FileUpload'
-import * as FileUploader from './FileUploader'
+import FileUpload from './FileUpload'
+import FileUploader from './FileUploader'
 
-export default { FileUpload, FileUploader }
+export { FileUpload, FileUploader }
+export type { FileUploadProps } from './FileUpload'
+export default FileUpload

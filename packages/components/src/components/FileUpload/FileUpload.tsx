@@ -56,7 +56,13 @@ const FileUpload = (props: PropsWithChildren<FileUploadProps>) => {
                 ))}
                 <span>Drag & Drop File</span>
                 <span>or</span>
-                <span onClick={onSelectFileClick}>Select File</span>
+                <button
+                    type="button"
+                    className="file-uploader__select-button"
+                    onClick={onSelectFileClick}
+                >
+                    Select File
+                </button>
             </div>
             {props.children}
         </div>

@@ -29,7 +29,13 @@ export default defineConfig({
             cssFileName: 'index',
         },
         rollupOptions: {
-            external: ['react', 'react-dom', 'react/jsx-runtime'],
+            external: [
+                'react',
+                'react-dom',
+                'react/jsx-runtime',
+                'qrcode',
+                '@frauschert/react-hooks',
+            ],
             output: {
                 globals: {
                     react: 'React',

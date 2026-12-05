@@ -1,0 +1,37 @@
+name: CI
+
+on:
+    pull_request:
+        branches: [main, master]
+    push:
+        branches: [main, master]
+
+jobs:
+    verify:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: '20'
+                  cache: 'yarn'
+
+            - name: Install dependencies
+              run: yarn install --frozen-lockfile
+
+            - name: Lint
+              run: yarn lint
+
+            - name: Build packages
+              run: yarn build
+
+            - name: Test hooks package
+              run: yarn workspace @frauschert/react-hooks test
+
+            - name: Test components package
+              run: yarn workspace @frauschert/my-awesome-component-library test
+
+            - name: Build Storybook
+              run: yarn build-storybook

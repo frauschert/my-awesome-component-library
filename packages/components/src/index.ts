@@ -502,9 +502,8 @@ import type {
     SortableItem,
     DragHandleProps,
 } from './components/DragDrop'
-import FileUpload from './components/FileUpload/FileUpload'
-import type { FileUploadProps } from './components/FileUpload/FileUpload'
-import FileUploader from './components/FileUpload/FileUploader'
+import { FileUpload, FileUploader } from './components/FileUpload'
+import type { FileUploadProps } from './components/FileUpload'
 import Form, { FormGroup, FormActions } from './components/Form'
 import type {
     FormProps,
@@ -802,6 +801,19 @@ export {
     usePermission,
     useBeforeUnload,
     useRect,
+    useNetwork,
+    useOnline,
+    useMouse,
+    useDraggable,
+    useWorker,
+    useBreakpoint,
+    useVibrate,
+    useGeolocation,
+    useClipboard,
+    useSwipe,
+    usePinch,
+    usePageVisibility,
+    useBattery,
     memoize,
     throttle,
     chunk,
@@ -1095,19 +1107,6 @@ export type {
     DataGridProps,
     DataGridColumn,
     DataGridColumnPinning,
-    useNetwork,
-    useOnline,
-    useMouse,
-    useDraggable,
-    useWorker,
-    useBreakpoint,
-    useVibrate,
-    useGeolocation,
-    useClipboard,
-    useSwipe,
-    usePinch,
-    usePageVisibility,
-    useBattery,
     NetworkState,
     NetworkInformation,
     MouseState,

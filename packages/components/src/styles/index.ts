@@ -2,9 +2,6 @@
  * Main export for CSS-in-JS styling utilities
  */
 
-export * from './tokens'
-export * from './createStyles'
-
 export {
     default as tokens,
     colors,
@@ -22,7 +19,15 @@ export {
     getThemeValue,
 } from './tokens'
 
-export type { ThemeMode, Theme, ThemeKey } from './tokens'
+export type {
+    ThemeMode,
+    LightTheme,
+    DarkTheme,
+    Theme,
+    ThemeKey as ThemeTokenKey,
+} from './tokens'
+
+export * from './createStyles'
 
 export {
     createStyles,

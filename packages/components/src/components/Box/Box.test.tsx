@@ -1,7 +1,7 @@
 import React, { createRef } from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
-import { Box } from './Box'
+import Box from './Box'
 
 describe('Box', () => {
     it('renders as a div by default', () => {

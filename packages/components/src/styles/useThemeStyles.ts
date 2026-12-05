@@ -2,7 +2,7 @@
  * React hook for using theme-based styles
  */
 
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { createStyles, type StyleFunction } from './createStyles'
 import type { ThemeMode } from './tokens'
 
@@ -47,19 +47,50 @@ export function useThemeStyles<T = unknown>(
     }, [stylesFn, themeMode, props])
 }
 
-/**
- * Hook to get current theme mode from context
- * Note: This requires ThemeProvider to be in the component tree
- */
-export function useThemeMode(): ThemeMode {
-    // This is a placeholder. In a real implementation, this would use
-    // React context to get the current theme from ThemeProvider
-
-    // For now, check if there's a theme class on document body
-    if (typeof document !== 'undefined') {
-        const isDark = document.body.classList.contains('theme--dark')
-        return isDark ? 'dark' : 'light'
+function readDocumentThemeMode(): ThemeMode {
+    if (typeof document === 'undefined') {
+        return 'light'
     }
 
-    return 'light'
+    const isDark =
+        document.documentElement.classList.contains('theme--dark') ||
+        document.body?.classList.contains('theme--dark')
+    return isDark ? 'dark' : 'light'
+}
+
+/**
+ * Hook to get current theme mode from the document root class (`theme--dark`).
+ * Reactively updates when `ThemeWrapper` or Storybook toggles the theme class.
+ */
+export function useThemeMode(): ThemeMode {
+    const [mode, setMode] = useState<ThemeMode>(readDocumentThemeMode)
+
+    useEffect(() => {
+        if (typeof document === 'undefined') {
+            return
+        }
+
+        const update = () => setMode(readDocumentThemeMode())
+        update()
+
+        if (typeof MutationObserver === 'undefined') {
+            return
+        }
+
+        const observer = new MutationObserver(update)
+        observer.observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ['class'],
+        })
+        if (document.body) {
+            observer.observe(document.body, {
+                attributes: true,
+                attributeFilter: ['class'],
+            })
+        }
+
+        return () => observer.disconnect()
+    }, [])
+
+    return mode
 }

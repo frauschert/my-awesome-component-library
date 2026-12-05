@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import ThemeProvider from './ThemeProvider'
 import ThemeSwitcher from './ThemeSwitcher'
@@ -89,7 +89,7 @@ describe('Theme System', () => {
             expect(screen.getByText('Auto')).toBeInTheDocument()
         })
 
-        it('switches to dark theme when clicked', () => {
+        it('switches to dark theme when clicked', async () => {
             render(
                 <ThemeProvider>
                     <ThemeSwitcher variant="buttons" />
@@ -99,12 +99,11 @@ describe('Theme System', () => {
             const darkButton = screen.getByText('Dark')
             fireEvent.click(darkButton)
 
-            // Wait for next tick
-            setTimeout(() => {
+            await waitFor(() => {
                 expect(
                     document.documentElement.classList.contains('theme--dark')
                 ).toBe(true)
-            }, 100)
+            })
         })
 
         it('shows active state on current theme', () => {
@@ -153,7 +152,7 @@ describe('Theme System', () => {
             expect(select).toBeInTheDocument()
         })
 
-        it('changes theme via select', () => {
+        it('changes theme via select', async () => {
             render(
                 <ThemeProvider>
                     <ThemeSwitcher variant="select" />
@@ -163,9 +162,9 @@ describe('Theme System', () => {
             const select = screen.getByRole('combobox') as HTMLSelectElement
             fireEvent.change(select, { target: { value: 'dark' } })
 
-            setTimeout(() => {
+            await waitFor(() => {
                 expect(select.value).toBe('dark')
-            }, 100)
+            })
         })
     })
 
@@ -181,7 +180,7 @@ describe('Theme System', () => {
             expect(toggle).toBeInTheDocument()
         })
 
-        it('toggles between light and dark', () => {
+        it('toggles between light and dark', async () => {
             render(
                 <ThemeProvider>
                     <ThemeSwitcher variant="toggle" />
@@ -195,16 +194,16 @@ describe('Theme System', () => {
 
             fireEvent.click(toggle)
 
-            setTimeout(() => {
+            await waitFor(() => {
                 expect(
                     document.documentElement.classList.contains('theme--dark')
                 ).toBe(true)
-            }, 100)
+            })
         })
     })
 
     describe('LocalStorage Persistence', () => {
-        it('saves theme preference to localStorage', () => {
+        it('saves theme preference to localStorage', async () => {
             render(
                 <ThemeProvider>
                     <ThemeSwitcher variant="buttons" />
@@ -214,12 +213,12 @@ describe('Theme System', () => {
             const darkButton = screen.getByText('Dark')
             fireEvent.click(darkButton)
 
-            setTimeout(() => {
+            await waitFor(() => {
                 expect(localStorageMock.getItem('app-theme')).toBe('dark')
-            }, 100)
+            })
         })
 
-        it('loads theme from localStorage on mount', () => {
+        it('loads theme from localStorage on mount', async () => {
             localStorageMock.setItem('app-theme', 'dark')
 
             render(
@@ -228,16 +227,16 @@ describe('Theme System', () => {
                 </ThemeProvider>
             )
 
-            setTimeout(() => {
+            await waitFor(() => {
                 expect(
                     document.documentElement.classList.contains('theme--dark')
                 ).toBe(true)
-            }, 100)
+            })
         })
     })
 
     describe('System Preference', () => {
-        it('respects system dark mode preference with auto', () => {
+        it('respects system dark mode preference with auto', async () => {
             // Mock dark mode preference
             window.matchMedia = jest.fn().mockImplementation((query) => ({
                 matches: query === '(prefers-color-scheme: dark)',
@@ -250,31 +249,29 @@ describe('Theme System', () => {
                 dispatchEvent: jest.fn(),
             }))
 
+            const ResolvedThemeDisplay = () => {
+                const [{ resolvedTheme }] = useTheme()
+                return <div data-testid="resolved-theme">{resolvedTheme}</div>
+            }
+
             render(
                 <ThemeProvider>
                     <ThemeSwitcher variant="buttons" />
+                    <ResolvedThemeDisplay />
                 </ThemeProvider>
             )
 
             const autoButton = screen.getByText('Auto')
             fireEvent.click(autoButton)
 
-            // Should detect system preference and apply dark theme
-            setTimeout(() => {
-                const TestComponent = () => {
-                    const [{ resolvedTheme }] = useTheme()
-                    return <div>Resolved: {resolvedTheme}</div>
-                }
-
-                render(
-                    <ThemeProvider>
-                        <TestComponent />
-                    </ThemeProvider>
+            await waitFor(() => {
+                expect(
+                    document.documentElement.classList.contains('theme--dark')
+                ).toBe(true)
+                expect(screen.getByTestId('resolved-theme')).toHaveTextContent(
+                    'dark'
                 )
-
-                // Note: This is a simplified test. In a real scenario,
-                // the system preference detection would work properly
-            }, 100)
+            })
         })
     })
 

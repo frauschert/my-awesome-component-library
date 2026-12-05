@@ -1,52 +1,44 @@
 # my-awesome-component-library
 
-## Toast – quick start
+A Yarn workspaces monorepo containing reusable React UI components and custom hooks.
 
-Lightweight, accessible toasts with variants, auto-dismiss, and a simple global notify API.
+## Packages
 
-### Setup
+| Package | Path | Description |
+|---|---|---|
+| `@frauschert/my-awesome-component-library` | `packages/components` | Accessible React UI component library with theming and Storybook |
+| `@frauschert/react-hooks` | `packages/hooks` | Standalone collection of reusable React hooks |
 
-Wrap your app once with the provider and choose a default position:
+## Development
+
+```bash
+yarn install
+yarn build          # Builds @frauschert/react-hooks then @frauschert/my-awesome-component-library
+yarn test           # Runs Jest test suites across all workspaces
+yarn lint           # Runs ESLint across all packages
+yarn storybook      # Starts Storybook on port 9001
+```
+
+## Quick Start (Components)
 
 ```tsx
-import { ToastProvider } from './src/components/Toast'
+import { ThemeProvider, ToastProvider, notify } from '@frauschert/my-awesome-component-library'
+import '@frauschert/my-awesome-component-library/styles'
 
 export function App() {
     return (
-        <ToastProvider position="bottom-right" maxVisible={3} dismissOnEscape>
-            {/* your app */}
-        </ToastProvider>
+        <ThemeProvider>
+            <ToastProvider position="bottom-right" maxVisible={3} dismissOnEscape>
+                <button
+                    type="button"
+                    onClick={() => notify({ content: 'Saved!', variant: 'success', duration: 3000 })}
+                >
+                    Save
+                </button>
+            </ToastProvider>
+        </ThemeProvider>
     )
 }
 ```
 
-### Show a toast
-
-Use the global `notify` helper exported from `components/Toast`:
-
-```tsx
-import { notify } from './src/components/Toast'
-
-notify({ content: 'Saved!', variant: 'success', duration: 3000 })
-```
-
-### Provider props
-
--   position: 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left'
--   maxVisible?: number — shows only the last N toasts per position
--   dismissOnEscape?: boolean (default true) — Escape key dismisses the most recent toast
-
-### Toast item options
-
--   content: ReactNode (required)
--   duration?: number — milliseconds; < 0 disables auto-dismiss
--   position?: overrides provider default
--   variant?: 'info' | 'success' | 'warn' | 'error'
-
-### Behavior & a11y
-
--   Auto-dismiss pauses on hover/focus and resumes on leave/blur
--   Click anywhere on a toast to dismiss; close button included with aria-label
--   Role is status for info/success and alert for warn/error; aria-live="polite", aria-atomic="true"
-
-See Storybook → Components/Toast for an interactive demo.
+See [packages/components/README.md](./packages/components/README.md) and [packages/hooks/README.md](./packages/hooks/README.md) for package-specific documentation.

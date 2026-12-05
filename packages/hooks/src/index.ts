@@ -499,6 +499,7 @@ export default {
     useControllableState,
     useFocusTrap,
     useScrollLock,
+    usePermission,
     useBeforeUnload,
     useRect,
     useScroll,

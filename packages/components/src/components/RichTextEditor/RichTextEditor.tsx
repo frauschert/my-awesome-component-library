@@ -16,6 +16,59 @@ export type RichTextEditorProps = {
     className?: string
     id?: string
     ariaLabel?: string
+    /** Optional HTML sanitizer applied before rendering HTML into the editor (defaults to a built-in XSS sanitizer). */
+    sanitize?: (html: string) => string
+}
+
+const DISALLOWED_TAGS = new Set([
+    'SCRIPT',
+    'IFRAME',
+    'OBJECT',
+    'EMBED',
+    'STYLE',
+    'LINK',
+    'META',
+    'BASE',
+    'FORM',
+])
+
+const UNSAFE_URL_PATTERN = /^\s*(javascript|vbscript|data:text\/html):/i
+
+function defaultSanitizeHtml(html: string): string {
+    if (!html || typeof DOMParser === 'undefined') {
+        return html
+    }
+
+    const doc = new DOMParser().parseFromString(html, 'text/html')
+
+    const walk = (node: Element) => {
+        const children = Array.from(node.children)
+        for (const child of children) {
+            if (DISALLOWED_TAGS.has(child.tagName.toUpperCase())) {
+                child.remove()
+                continue
+            }
+
+            for (const attr of Array.from(child.attributes)) {
+                const name = attr.name.toLowerCase()
+                if (name.startsWith('on')) {
+                    child.removeAttribute(attr.name)
+                } else if (
+                    (name === 'href' ||
+                        name === 'src' ||
+                        name === 'xlink:href') &&
+                    UNSAFE_URL_PATTERN.test(attr.value)
+                ) {
+                    child.removeAttribute(attr.name)
+                }
+            }
+
+            walk(child)
+        }
+    }
+
+    walk(doc.body)
+    return doc.body.innerHTML
 }
 
 export type ToolbarItem =
@@ -74,6 +127,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     className = '',
     id,
     ariaLabel = 'Rich text editor',
+    sanitize = defaultSanitizeHtml,
 }) => {
     const editorRef = useRef<HTMLDivElement>(null)
     const [isFocused, setIsFocused] = useState(false)
@@ -81,17 +135,18 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
 
     useEffect(() => {
         if (editorRef.current && !isControlled) {
-            editorRef.current.innerHTML = defaultValue
+            editorRef.current.innerHTML = sanitize(defaultValue)
         }
-    }, [defaultValue, isControlled])
+    }, [defaultValue, isControlled, sanitize])
 
     useEffect(() => {
         if (editorRef.current && isControlled && value !== undefined) {
-            if (editorRef.current.innerHTML !== value) {
-                editorRef.current.innerHTML = value
+            const sanitizedValue = sanitize(value)
+            if (editorRef.current.innerHTML !== sanitizedValue) {
+                editorRef.current.innerHTML = sanitizedValue
             }
         }
-    }, [value, isControlled])
+    }, [value, isControlled, sanitize])
 
     useEffect(() => {
         if (autoFocus && editorRef.current) {

@@ -32,14 +32,17 @@ const DEFAULT_MAX = 10
 function useShortcut(key: string, handler: (e: KeyboardEvent) => void) {
     useEffect(() => {
         const fn = (e: KeyboardEvent) => {
-            const isMac =
-                typeof window !== 'undefined' &&
-                window.navigator.platform.toUpperCase().indexOf('MAC') >= 0
-            const ctrl = isMac ? e.metaKey : e.ctrlKey
-            if (
-                (ctrl && e.key.toLowerCase() === key.toLowerCase()) ||
-                e.key.toLowerCase() === key.toLowerCase()
-            ) {
+            const platform =
+                typeof window !== 'undefined'
+                    ? (
+                          window.navigator as Navigator & {
+                              userAgentData?: { platform?: string }
+                          }
+                      ).userAgentData?.platform ?? window.navigator.userAgent
+                    : ''
+            const isMac = /mac/i.test(platform)
+            const modifier = isMac ? e.metaKey : e.ctrlKey
+            if (modifier && e.key.toLowerCase() === key.toLowerCase()) {
                 handler(e)
             }
         }
