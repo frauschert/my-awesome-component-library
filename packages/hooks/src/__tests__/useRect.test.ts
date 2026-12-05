@@ -55,10 +55,8 @@ describe('useRect', () => {
 
     it('measures the element on mount', () => {
         const el = mockElement()
-        const { result } = renderHook(() => {
-            const ref = { current: el } as React.RefObject<HTMLDivElement>
-            return useRect(ref)
-        })
+        const ref = { current: el } as React.RefObject<HTMLDivElement>
+        const { result } = renderHook(() => useRect(ref))
 
         expect(result.current).toMatchObject({
             top: 10,
@@ -72,29 +70,23 @@ describe('useRect', () => {
 
     it('attaches a ResizeObserver', () => {
         const el = mockElement()
-        renderHook(() => {
-            const ref = { current: el } as React.RefObject<HTMLDivElement>
-            return useRect(ref)
-        })
+        const ref = { current: el } as React.RefObject<HTMLDivElement>
+        renderHook(() => useRect(ref))
         expect(observeSpy).toHaveBeenCalledWith(el)
     })
 
     it('disconnects the ResizeObserver on unmount', () => {
         const el = mockElement()
-        const { unmount } = renderHook(() => {
-            const ref = { current: el } as React.RefObject<HTMLDivElement>
-            return useRect(ref)
-        })
+        const ref = { current: el } as React.RefObject<HTMLDivElement>
+        const { unmount } = renderHook(() => useRect(ref))
         unmount()
         expect(disconnectSpy).toHaveBeenCalled()
     })
 
     it('re-measures when ResizeObserver fires', () => {
         const el = mockElement()
-        const { result } = renderHook(() => {
-            const ref = { current: el } as React.RefObject<HTMLDivElement>
-            return useRect(ref)
-        })
+        const ref = { current: el } as React.RefObject<HTMLDivElement>
+        const { result } = renderHook(() => useRect(ref))
 
         ;(el.getBoundingClientRect as jest.Mock).mockReturnValue({
             top: 20,
@@ -121,10 +113,8 @@ describe('useRect', () => {
 
     it('re-measures on window scroll', () => {
         const el = mockElement()
-        const { result } = renderHook(() => {
-            const ref = { current: el } as React.RefObject<HTMLDivElement>
-            return useRect(ref)
-        })
+        const ref = { current: el } as React.RefObject<HTMLDivElement>
+        const { result } = renderHook(() => useRect(ref))
 
         ;(el.getBoundingClientRect as jest.Mock).mockReturnValue({
             top: 5,
@@ -147,10 +137,8 @@ describe('useRect', () => {
 
     it('re-measures on window resize', () => {
         const el = mockElement()
-        const { result } = renderHook(() => {
-            const ref = { current: el } as React.RefObject<HTMLDivElement>
-            return useRect(ref)
-        })
+        const ref = { current: el } as React.RefObject<HTMLDivElement>
+        const { result } = renderHook(() => useRect(ref))
 
         ;(el.getBoundingClientRect as jest.Mock).mockReturnValue({
             top: 30,
@@ -174,10 +162,8 @@ describe('useRect', () => {
     it('does not attach scroll listener when observeScroll is false', () => {
         const addSpy = jest.spyOn(window, 'addEventListener')
         const el = mockElement()
-        renderHook(() => {
-            const ref = { current: el } as React.RefObject<HTMLDivElement>
-            return useRect(ref, { observeScroll: false })
-        })
+        const ref = { current: el } as React.RefObject<HTMLDivElement>
+        renderHook(() => useRect(ref, { observeScroll: false }))
 
         const scrollCalls = addSpy.mock.calls.filter(
             ([event]) => event === 'scroll'
@@ -188,10 +174,8 @@ describe('useRect', () => {
     it('does not attach resize listener when observeResize is false', () => {
         const addSpy = jest.spyOn(window, 'addEventListener')
         const el = mockElement()
-        renderHook(() => {
-            const ref = { current: el } as React.RefObject<HTMLDivElement>
-            return useRect(ref, { observeResize: false })
-        })
+        const ref = { current: el } as React.RefObject<HTMLDivElement>
+        renderHook(() => useRect(ref, { observeResize: false }))
 
         const resizeCalls = addSpy.mock.calls.filter(
             ([event]) => event === 'resize'
@@ -202,10 +186,8 @@ describe('useRect', () => {
     it('removes all listeners on unmount', () => {
         const removeSpy = jest.spyOn(window, 'removeEventListener')
         const el = mockElement()
-        const { unmount } = renderHook(() => {
-            const ref = { current: el } as React.RefObject<HTMLDivElement>
-            return useRect(ref)
-        })
+        const ref = { current: el } as React.RefObject<HTMLDivElement>
+        const { unmount } = renderHook(() => useRect(ref))
 
         unmount()
 

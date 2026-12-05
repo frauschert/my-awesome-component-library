@@ -53,6 +53,15 @@ export default [
         },
         rules: {
             ...storybookPlugin.configs.recommended.rules,
+            'no-undef': 'off',
+            'no-unused-vars': 'off',
+            '@typescript-eslint/no-unused-vars': [
+                'warn',
+                {
+                    argsIgnorePattern: '^_',
+                    varsIgnorePattern: '^_',
+                },
+            ],
             '@typescript-eslint/no-explicit-any': 'off',
         },
     },
@@ -64,6 +73,7 @@ export default [
             '**/*.stories.{ts,tsx}',
             '**/*.test.{ts,tsx}',
             '**/__tests__/**',
+            '**/jest-setup.ts',
         ], // Exclude story and test files
         languageOptions: {
             parser: tsParser,
@@ -104,6 +114,7 @@ export default [
         rules: {
             // TypeScript rules
             ...tsPlugin.configs.recommended.rules,
+            'no-undef': 'off', // TypeScript handles global and DOM type checking
             '@typescript-eslint/no-explicit-any': 'warn',
             '@typescript-eslint/no-unused-vars': [
                 'warn',
@@ -145,6 +156,7 @@ export default [
         files: [
             '**/.storybook/**/*.{ts,tsx,js,mjs}',
             '**/jest.config.ts',
+            '**/jest-setup.ts',
             '**/__mocks__/**/*.{ts,js}',
             '**/*.config.{ts,js,mjs}',
         ],
@@ -169,6 +181,7 @@ export default [
             '@typescript-eslint': tsPlugin,
         },
         rules: {
+            'no-undef': 'off',
             '@typescript-eslint/no-explicit-any': 'off',
         },
     },
@@ -234,8 +247,18 @@ export default [
         plugins: {
             '@typescript-eslint': tsPlugin,
             react: reactPlugin,
+            'react-hooks': reactHooksPlugin,
         },
         rules: {
+            'no-undef': 'off',
+            'no-unused-vars': 'off',
+            '@typescript-eslint/no-unused-vars': [
+                'warn',
+                {
+                    argsIgnorePattern: '^_',
+                    varsIgnorePattern: '^_',
+                },
+            ],
             '@typescript-eslint/no-explicit-any': 'off',
         },
     },

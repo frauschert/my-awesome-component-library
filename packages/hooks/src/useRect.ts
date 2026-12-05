@@ -55,7 +55,20 @@ export default function useRect<T extends HTMLElement>(
 
     const measure = useCallback(() => {
         if (ref.current) {
-            setRect(getRect(ref.current))
+            const next = getRect(ref.current)
+            setRect((prev) =>
+                prev &&
+                prev.top === next.top &&
+                prev.right === next.right &&
+                prev.bottom === next.bottom &&
+                prev.left === next.left &&
+                prev.width === next.width &&
+                prev.height === next.height &&
+                prev.x === next.x &&
+                prev.y === next.y
+                    ? prev
+                    : next
+            )
         }
     }, [ref])
 

@@ -38,7 +38,7 @@ import {
     // Verify types are exported
     type ThemeMode,
     type Theme,
-    type ThemeKey,
+    type ThemeTokenKey,
     type StyleObject,
     type StyleFunction,
     type BaseTheme,
@@ -172,7 +172,7 @@ describe('CSS-in-JS Package Exports', () => {
             // This test verifies types compile correctly
             const mode: ThemeMode = 'light'
             const theme: Theme = lightTheme
-            const key: ThemeKey = 'primaryColor'
+            const key: ThemeTokenKey = 'primaryColor'
             const styleObj: StyleObject = { padding: '1rem' }
             const styleFn: StyleFunction = (theme: BaseTheme) => ({
                 color: theme.textColor,

@@ -16,7 +16,7 @@ import './dropdown-menu.scss'
 
 // Create atoms outside component to maintain state
 const createDropdownState = (defaultOpen: boolean) => atom(defaultOpen)
-const createSelectedValuesState = <T extends any>(
+const createSelectedValuesState = <T,>(
     defaultValue: T | T[] | undefined
 ) =>
     atom<T[]>(
@@ -27,7 +27,7 @@ const createSelectedValuesState = <T extends any>(
             : []
     )
 
-const DropdownMenu = <T extends any>({
+const DropdownMenu = <T,>({
     items,
     value,
     defaultValue,
