@@ -1,7 +1,10 @@
 import React from 'react'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import SplitButton from './SplitButton'
+
+expect.extend(toHaveNoViolations)
 import type { SplitButtonAction } from './SplitButton'
 
 describe('SplitButton', () => {
@@ -505,6 +508,25 @@ describe('SplitButton', () => {
                 const menuItems = screen.getAllByRole('menuitem')
                 expect(menuItems).toHaveLength(3)
             })
+        })
+
+        it('has no accessibility violations', async () => {
+            const { container } = render(
+                <SplitButton
+                    label="Save"
+                    onClick={mockPrimaryAction}
+                    actions={defaultActions}
+                />
+            )
+            expect(await axe(container)).toHaveNoViolations()
+
+            fireEvent.click(
+                screen.getByRole('button', { name: /show more options/i })
+            )
+            await waitFor(() => {
+                expect(screen.getByRole('menu')).toBeInTheDocument()
+            })
+            expect(await axe(container)).toHaveNoViolations()
         })
     })
 })

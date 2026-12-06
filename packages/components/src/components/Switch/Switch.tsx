@@ -1,4 +1,5 @@
 import React, { InputHTMLAttributes, forwardRef } from 'react'
+import { useControllableState } from '@frauschert/react-hooks'
 import { classNames } from '../../utility/classnames'
 import './Switch.scss'
 
@@ -51,7 +52,8 @@ export interface SwitchProps
 const Switch = forwardRef<HTMLInputElement, SwitchProps>(
     (
         {
-            checked = false,
+            checked,
+            defaultChecked = false,
             onChange,
             disabled = false,
             size = 'medium',
@@ -65,12 +67,23 @@ const Switch = forwardRef<HTMLInputElement, SwitchProps>(
         },
         ref
     ) => {
+        const { value: isChecked, setValue: setIsChecked } =
+            useControllableState({
+                value: checked,
+                defaultValue: Boolean(defaultChecked),
+            })
+
+        const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+            setIsChecked(event.target.checked)
+            onChange?.(event)
+        }
+
         const switchClasses = classNames(
             'switch',
             `switch--${size}`,
             {
                 'switch--disabled': disabled,
-                'switch--checked': checked,
+                'switch--checked': isChecked,
             },
             className
         )
@@ -86,8 +99,8 @@ const Switch = forwardRef<HTMLInputElement, SwitchProps>(
                     ref={ref}
                     type="checkbox"
                     className="switch__input"
-                    checked={checked}
-                    onChange={onChange}
+                    checked={isChecked}
+                    onChange={handleChange}
                     disabled={disabled}
                     name={name}
                     required={required}

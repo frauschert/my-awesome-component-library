@@ -1,7 +1,10 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import TagsInput from './TagsInput'
+
+expect.extend(toHaveNoViolations)
 
 describe('TagsInput', () => {
     test('renders with label and placeholder', () => {
@@ -198,5 +201,16 @@ describe('TagsInput', () => {
     test('applies custom className', () => {
         const { container } = render(<TagsInput className="custom" />)
         expect(container.firstChild).toHaveClass('custom')
+    })
+
+    test('has no accessibility violations', async () => {
+        const { container } = render(
+            <TagsInput
+                label="Tags"
+                defaultValue={['React', 'Vue']}
+                placeholder="Add tag"
+            />
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

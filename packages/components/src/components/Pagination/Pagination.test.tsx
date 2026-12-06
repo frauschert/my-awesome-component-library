@@ -1,6 +1,9 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import Pagination from './Pagination'
+
+expect.extend(toHaveNoViolations)
 
 describe('Pagination', () => {
     const onChange = jest.fn()
@@ -98,5 +101,12 @@ describe('Pagination', () => {
         render(<Pagination page={2} totalPages={5} onPageChange={onChange} />)
         fireEvent.click(screen.getByLabelText('Last page'))
         expect(onChange).toHaveBeenCalledWith(5)
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <Pagination page={3} totalPages={5} onPageChange={onChange} />
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

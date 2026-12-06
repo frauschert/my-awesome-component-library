@@ -1,6 +1,9 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import DataGrid from './DataGrid'
+
+expect.extend(toHaveNoViolations)
 import type { DataGridColumn } from './DataGrid'
 
 interface TestData extends Record<string, unknown> {
@@ -521,5 +524,12 @@ describe('DataGrid', () => {
             const rows = container.querySelectorAll('.datagrid__row')
             expect(rows[0]).toHaveAttribute('data-row-id', '0')
         })
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <DataGrid data={testData} columns={testColumns} />
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

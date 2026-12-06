@@ -167,6 +167,17 @@ describe('Switch', () => {
         expect(handleChange).toHaveBeenCalled()
     })
 
+    it('toggles checked state in uncontrolled mode', async () => {
+        const user = userEvent.setup()
+        render(<Switch defaultChecked={false} label="Uncontrolled" />)
+
+        const input = screen.getByRole('checkbox') as HTMLInputElement
+        expect(input.checked).toBe(false)
+
+        await user.click(input)
+        expect(input.checked).toBe(true)
+    })
+
     it('has no accessibility violations', async () => {
         const { container } = render(<Switch label="Enable notifications" />)
         expect(await axe(container)).toHaveNoViolations()

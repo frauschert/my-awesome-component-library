@@ -1,7 +1,10 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import Table from './Table'
+
+expect.extend(toHaveNoViolations)
 import {
     RowDefinitionType,
     ColumnDefinitionType,
@@ -841,6 +844,17 @@ describe('Table Component', () => {
 
             const nameHeader = screen.getByText('Name').closest('th')
             expect(nameHeader).toHaveAttribute('aria-sort', 'ascending')
+        })
+
+        it('has no accessibility violations', async () => {
+            const { container } = renderWithTheme(
+                <Table
+                    rowDefinitions={testRows}
+                    columnDefinitions={testColumns}
+                    ariaLabel="Users table"
+                />
+            )
+            expect(await axe(container)).toHaveNoViolations()
         })
     })
 })

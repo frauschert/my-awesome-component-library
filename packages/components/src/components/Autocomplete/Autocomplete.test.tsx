@@ -1,7 +1,10 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import Autocomplete from './Autocomplete'
+
+expect.extend(toHaveNoViolations)
 
 const options = [
     { label: 'Apple', value: 'apple' },
@@ -132,5 +135,21 @@ describe('Autocomplete', () => {
         const input = screen.getByRole('combobox')
         expect(input).toHaveAttribute('aria-autocomplete', 'list')
         expect(input).toHaveAttribute('aria-haspopup', 'listbox')
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <Autocomplete
+                value=""
+                onChange={jest.fn()}
+                onSelect={jest.fn()}
+                options={options}
+                label="Fruit"
+            />
+        )
+        expect(await axe(container)).toHaveNoViolations()
+
+        fireEvent.focus(screen.getByRole('combobox'))
+        expect(await axe(container)).toHaveNoViolations()
     })
 })
