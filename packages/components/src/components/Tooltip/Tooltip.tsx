@@ -1,20 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react'
+import { useControllableState } from '@frauschert/react-hooks'
 import { classNames } from '../../utility/classnames'
+import {
+    calculateFloatingPosition,
+    FloatingPlacement,
+} from '../../utility/floating'
 import './tooltip.scss'
 
-export type TooltipPlacement =
-    | 'top'
-    | 'top-start'
-    | 'top-end'
-    | 'bottom'
-    | 'bottom-start'
-    | 'bottom-end'
-    | 'left'
-    | 'left-start'
-    | 'left-end'
-    | 'right'
-    | 'right-start'
-    | 'right-end'
+export type TooltipPlacement = FloatingPlacement
 
 export type TooltipTrigger = 'hover' | 'click' | 'focus' | 'manual'
 
@@ -59,25 +52,24 @@ const Tooltip: React.FC<TooltipProps> = ({
     visible: controlledVisible,
     onVisibleChange,
 }) => {
-    const [internalVisible, setInternalVisible] = useState(false)
     const [position, setPosition] = useState({ top: 0, left: 0 })
     const triggerRef = useRef<HTMLElement>(null)
     const tooltipRef = useRef<HTMLDivElement>(null)
     const showTimeoutRef = useRef<NodeJS.Timeout | undefined>(undefined)
     const hideTimeoutRef = useRef<NodeJS.Timeout | undefined>(undefined)
 
-    const isControlled = controlledVisible !== undefined
-    const visible = isControlled ? controlledVisible : internalVisible
+    const { value: visible, setValue: setControllableVisible } =
+        useControllableState({
+            value: controlledVisible,
+            defaultValue: false,
+            onChange: onVisibleChange,
+        })
 
     const triggers = Array.isArray(trigger) ? trigger : [trigger]
 
     const setVisible = (newVisible: boolean) => {
         if (disabled) return
-
-        if (!isControlled) {
-            setInternalVisible(newVisible)
-        }
-        onVisibleChange?.(newVisible)
+        setControllableVisible(newVisible)
     }
 
     const handleShow = () => {
@@ -112,98 +104,16 @@ const Tooltip: React.FC<TooltipProps> = ({
 
         const updatePosition = () => {
             if (!triggerRef.current || !tooltipRef.current) return
-
-            const triggerRect = triggerRef.current.getBoundingClientRect()
-            const tooltipRect = tooltipRef.current.getBoundingClientRect()
-            const gap = 8 // Gap between trigger and tooltip
-
-            let top = 0
-            let left = 0
-
-            // Calculate base position
-            switch (placement) {
-                case 'top':
-                case 'top-start':
-                case 'top-end':
-                    top = triggerRect.top - tooltipRect.height - gap
-                    left = triggerRect.left + triggerRect.width / 2
-                    if (placement === 'top-start') {
-                        left = triggerRect.left
-                    } else if (placement === 'top-end') {
-                        left = triggerRect.right
-                    }
-                    break
-
-                case 'bottom':
-                case 'bottom-start':
-                case 'bottom-end':
-                    top = triggerRect.bottom + gap
-                    left = triggerRect.left + triggerRect.width / 2
-                    if (placement === 'bottom-start') {
-                        left = triggerRect.left
-                    } else if (placement === 'bottom-end') {
-                        left = triggerRect.right
-                    }
-                    break
-
-                case 'left':
-                case 'left-start':
-                case 'left-end':
-                    top = triggerRect.top + triggerRect.height / 2
-                    left = triggerRect.left - tooltipRect.width - gap
-                    if (placement === 'left-start') {
-                        top = triggerRect.top
-                    } else if (placement === 'left-end') {
-                        top = triggerRect.bottom
-                    }
-                    break
-
-                case 'right':
-                case 'right-start':
-                case 'right-end':
-                    top = triggerRect.top + triggerRect.height / 2
-                    left = triggerRect.right + gap
-                    if (placement === 'right-start') {
-                        top = triggerRect.top
-                    } else if (placement === 'right-end') {
-                        top = triggerRect.bottom
-                    }
-                    break
-            }
-
-            // Adjust for center alignment
-            if (placement.startsWith('top') || placement.startsWith('bottom')) {
-                if (placement.endsWith('end')) {
-                    left -= tooltipRect.width
-                } else if (!placement.includes('-')) {
-                    left -= tooltipRect.width / 2
-                }
-            } else {
-                if (placement.endsWith('end')) {
-                    top -= tooltipRect.height
-                } else if (!placement.includes('-')) {
-                    top -= tooltipRect.height / 2
-                }
-            }
-
-            // Keep within viewport
-            const padding = 8
-            if (left < padding) {
-                left = padding
-            } else if (left + tooltipRect.width > window.innerWidth - padding) {
-                left = window.innerWidth - tooltipRect.width - padding
-            }
-
-            if (top < padding) {
-                top = padding
-            } else if (
-                top + tooltipRect.height >
-                window.innerHeight - padding
-            ) {
-                top = window.innerHeight - tooltipRect.height - padding
-            }
-
-            setPosition({ top, left })
+            setPosition(
+                calculateFloatingPosition(
+                    triggerRef.current,
+                    tooltipRef.current,
+                    placement,
+                    8,
+                    8,
+                    'fixed'
+                )
+            )
         }
 
         updatePosition()
@@ -278,7 +188,6 @@ const Tooltip: React.FC<TooltipProps> = ({
 
     childProps.ref = (node: HTMLElement) => {
         triggerRef.current = node
-        // Handle child's ref if it exists
         const childRef = (children as React.ReactElement & { ref?: unknown })
             .ref
         if (typeof childRef === 'function') {

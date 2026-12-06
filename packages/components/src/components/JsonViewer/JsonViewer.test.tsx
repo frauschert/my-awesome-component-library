@@ -1,7 +1,10 @@
 import React from 'react'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import JsonViewer from './JsonViewer'
+
+expect.extend(toHaveNoViolations)
 
 const sampleData = {
     name: 'John Doe',
@@ -334,6 +337,26 @@ describe('JsonViewer', () => {
             }
             render(<JsonViewer data={deepData} />)
             expect(screen.getByText('"deep"')).toBeInTheDocument()
+        })
+
+        it('highlights regex metacharacters and repeated matches safely', () => {
+            const { container } = render(
+                <JsonViewer data={{ pattern: '[test] foo [test]' }} />
+            )
+            const search = screen.getByLabelText('Search JSON')
+            fireEvent.change(search, { target: { value: '[test]' } })
+
+            const marks = container.querySelectorAll('mark.jsonviewer__highlight')
+            expect(marks).toHaveLength(2)
+            expect(marks[0]).toHaveTextContent('[test]')
+            expect(marks[1]).toHaveTextContent('[test]')
+        })
+    })
+
+    describe('Accessibility', () => {
+        it('has no accessibility violations', async () => {
+            const { container } = render(<JsonViewer data={sampleData} />)
+            expect(await axe(container)).toHaveNoViolations()
         })
     })
 })

@@ -26,12 +26,13 @@ export function calculateFloatingPosition(
     floatingEl: HTMLElement,
     placement: FloatingPlacement,
     offset: number,
-    viewportPadding = 8
+    viewportPadding = 8,
+    strategy: 'absolute' | 'fixed' = 'absolute'
 ): FloatingPosition {
     const triggerRect = triggerEl.getBoundingClientRect()
     const floatingRect = floatingEl.getBoundingClientRect()
-    const scrollX = window.scrollX
-    const scrollY = window.scrollY
+    const scrollX = strategy === 'fixed' ? 0 : window.scrollX
+    const scrollY = strategy === 'fixed' ? 0 : window.scrollY
 
     let top = 0
     let left = 0
@@ -106,16 +107,22 @@ export function calculateFloatingPosition(
     const viewportWidth = window.innerWidth
     const viewportHeight = window.innerHeight
 
-    if (left + floatingRect.width > viewportWidth + scrollX) {
+    if (
+        left + floatingRect.width >
+        viewportWidth + scrollX - viewportPadding
+    ) {
         left = viewportWidth + scrollX - floatingRect.width - viewportPadding
     }
-    if (left < scrollX) {
+    if (left < scrollX + viewportPadding) {
         left = scrollX + viewportPadding
     }
-    if (top + floatingRect.height > viewportHeight + scrollY) {
+    if (
+        top + floatingRect.height >
+        viewportHeight + scrollY - viewportPadding
+    ) {
         top = viewportHeight + scrollY - floatingRect.height - viewportPadding
     }
-    if (top < scrollY) {
+    if (top < scrollY + viewportPadding) {
         top = scrollY + viewportPadding
     }
 
