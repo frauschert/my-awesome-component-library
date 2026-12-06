@@ -1,16 +1,30 @@
-import React, { BaseSyntheticEvent } from 'react'
+import React, { BaseSyntheticEvent, useCallback } from 'react'
 
 import { useFileUpload } from '@frauschert/react-hooks'
 import FileUpload from './FileUpload'
 
 import './fileupload.scss'
 
+export interface FileUploaderProps {
+    onChange?: (files: FileList | null) => void
+    accept?: string
+    multiple?: boolean
+    disabled?: boolean
+    ariaLabel?: string
+}
+
 const overrideEventDefault = (ev: Event | BaseSyntheticEvent) => {
     ev.preventDefault()
     ev.stopPropagation()
 }
 
-const FileUploader = () => {
+const FileUploader: React.FC<FileUploaderProps> = ({
+    onChange,
+    accept,
+    multiple,
+    disabled = false,
+    ariaLabel = 'Upload file',
+}) => {
     const {
         dragging,
         files,
@@ -22,24 +36,55 @@ const FileUploader = () => {
         onSelectFileClick,
     } = useFileUpload()
 
+    const handleSelectFileClick = useCallback(() => {
+        if (disabled) return
+        onSelectFileClick()
+    }, [disabled, onSelectFileClick])
+
+    const handleDrop = useCallback(
+        (event: React.DragEvent<HTMLElement>) => {
+            if (disabled) {
+                overrideEventDefault(event)
+                return
+            }
+            onDrop(event)
+            if (event.dataTransfer?.files?.length) {
+                onChange?.(event.dataTransfer.files)
+            }
+        },
+        [disabled, onChange, onDrop]
+    )
+
+    const handleFileChanged = useCallback(
+        (event: React.ChangeEvent<HTMLInputElement>) => {
+            onFileChanged(event)
+            onChange?.(event.target.files)
+        },
+        [onChange, onFileChanged]
+    )
+
     return (
         <FileUpload
-            dragging={dragging}
+            dragging={disabled ? false : dragging}
             files={files}
-            onSelectFileClick={onSelectFileClick}
+            onSelectFileClick={handleSelectFileClick}
             onDrag={overrideEventDefault}
             onDragStart={overrideEventDefault}
             onDragEnd={overrideEventDefault}
             onDragOver={overrideEventDefault}
             onDragEnter={onDragEnter}
             onDragLeave={onDragLeave}
-            onDrop={onDrop}
+            onDrop={handleDrop}
         >
             <input
                 ref={fileUploaderInputRef}
                 type="file"
                 className="file-uploader__input"
-                onChange={onFileChanged}
+                accept={accept}
+                multiple={multiple}
+                disabled={disabled}
+                aria-label={ariaLabel}
+                onChange={handleFileChanged}
             />
         </FileUpload>
     )

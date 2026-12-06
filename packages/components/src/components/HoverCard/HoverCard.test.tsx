@@ -1,5 +1,6 @@
 import React from 'react'
 import { render, screen, fireEvent, act } from '@testing-library/react'
+import { axe } from 'jest-axe'
 import HoverCard from './HoverCard'
 
 describe('HoverCard', () => {
@@ -203,5 +204,19 @@ describe('HoverCard', () => {
         act(() => jest.advanceTimersByTime(0))
 
         expect(onOpenChange).toHaveBeenCalledWith(true)
+    })
+
+    it('has no accessibility violations', async () => {
+        jest.useRealTimers()
+        try {
+            const { container } = render(
+                <HoverCard content={<div>Card content</div>} open={true}>
+                    <button type="button">Trigger</button>
+                </HoverCard>
+            )
+            expect(await axe(container)).toHaveNoViolations()
+        } finally {
+            jest.useFakeTimers()
+        }
     })
 })

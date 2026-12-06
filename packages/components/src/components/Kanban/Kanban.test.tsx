@@ -1,6 +1,7 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import { axe } from 'jest-axe'
 import { Kanban, KanbanColumn } from './Kanban'
 
 const sampleColumns: KanbanColumn[] = [
@@ -322,6 +323,11 @@ describe('Kanban', () => {
             toggleButtons.forEach((button) => {
                 expect(button).toHaveAttribute('aria-expanded', 'true')
             })
+        })
+
+        it('has no accessibility violations', async () => {
+            const { container } = render(<Kanban columns={sampleColumns} />)
+            expect(await axe(container)).toHaveNoViolations()
         })
     })
 })

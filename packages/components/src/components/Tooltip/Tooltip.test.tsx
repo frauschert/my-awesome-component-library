@@ -1,6 +1,7 @@
 import React from 'react'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import { axe } from 'jest-axe'
 import Tooltip from './Tooltip'
 
 describe('Tooltip', () => {
@@ -144,5 +145,15 @@ describe('Tooltip', () => {
             </Tooltip>
         )
         expect(screen.getByRole('tooltip')).toHaveClass('my-tooltip')
+    })
+
+    it('has no accessibility violations', async () => {
+        jest.useRealTimers()
+        const { container } = render(
+            <Tooltip content="Tooltip text" visible={true}>
+                <button type="button">Target</button>
+            </Tooltip>
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

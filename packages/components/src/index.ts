@@ -293,7 +293,7 @@ import type {
     RowAction,
     BulkAction,
     CellRenderer,
-} from './components/Table/types'
+} from './components/Table'
 import Grid, { GridItem } from './components/Grid'
 import type { GridProps, GridItemProps } from './components/Grid'
 import Stack from './components/Stack'
@@ -343,7 +343,7 @@ import type {
     DragHandleProps,
 } from './components/DragDrop'
 import { FileUpload, FileUploader } from './components/FileUpload'
-import type { FileUploadProps } from './components/FileUpload'
+import type { FileUploadProps, FileUploaderProps } from './components/FileUpload'
 import Form, { FormGroup, FormActions } from './components/Form'
 import type {
     FormProps,
@@ -359,7 +359,7 @@ import Resizable from './components/Resizable'
 import type {
     ResizableProps,
     ResizableHandle,
-} from './components/Resizable/Resizable'
+} from './components/Resizable'
 import SplitPane, { Pane } from './components/SplitPane'
 import type {
     SplitPaneProps,
@@ -381,28 +381,28 @@ import type {
     PaginationProps,
     PaginationSize,
     PaginationVariant,
-} from './components/Pagination/Pagination'
+} from './components/Pagination'
 import EmptyState from './components/EmptyState'
 import type {
     EmptyStateProps,
     EmptyStateSize,
-} from './components/EmptyState/EmptyState'
+} from './components/EmptyState'
 import ErrorBoundary from './components/ErrorBoundary'
 import type {
     ErrorBoundaryProps,
     FallbackProps,
-} from './components/ErrorBoundary/ErrorBoundary'
+} from './components/ErrorBoundary'
 import Autocomplete from './components/Autocomplete'
 import type {
     AutocompleteProps,
     AutocompleteOption,
     AutocompleteSize,
-} from './components/Autocomplete/Autocomplete'
+} from './components/Autocomplete'
 import PasswordInput from './components/PasswordInput'
 import type {
     PasswordInputProps,
     PasswordInputSize,
-} from './components/PasswordInput/PasswordInput'
+} from './components/PasswordInput'
 import SegmentedControl from './components/SegmentedControl'
 import AlertDialog from './components/AlertDialog'
 import type {
@@ -414,7 +414,7 @@ import type {
     SegmentedControlItem,
     SegmentedControlSize,
     SegmentedControlOrientation,
-} from './components/SegmentedControl/SegmentedControl'
+} from './components/SegmentedControl'
 import {
     inject,
     withErrorBoundary,
@@ -646,6 +646,7 @@ export type {
     SortableItem,
     DragHandleProps,
     FileUploadProps,
+    FileUploaderProps,
     FormProps,
     FormLayout,
     FormSize,

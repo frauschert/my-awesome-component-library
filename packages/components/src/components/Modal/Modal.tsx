@@ -2,7 +2,7 @@ import React, {
     PropsWithChildren,
     useCallback,
     useEffect,
-    useMemo,
+    useId,
     useRef,
 } from 'react'
 import Portal from '../Portal'
@@ -53,15 +53,8 @@ const Modal = ({
     children,
 }: ModalProps) => {
     const overlayRef = useRef<HTMLDivElement | null>(null)
-    const titleId = useMemo(
-        () => (title ? `modal-title-${uniqueId()}` : undefined),
-        [title]
-    )
-
-    // Generate a simple unique id without external deps
-    function uniqueId() {
-        return Math.random().toString(36).slice(2, 9)
-    }
+    const generatedTitleId = useId()
+    const titleId = title ? `modal-title-${generatedTitleId}` : undefined
 
     useScrollLock({ enabled: open && lockScroll })
     const { containerRef, onKeyDown: handleFocusTrapKeyDown } = useFocusTrap({

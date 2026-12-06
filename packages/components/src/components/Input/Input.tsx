@@ -1,7 +1,6 @@
-import React, { forwardRef, useMemo, useRef, useState } from 'react'
+import React, { forwardRef, useId, useMemo, useRef, useState } from 'react'
 import { useDebounceEffect } from '@frauschert/react-hooks'
 import { InputProps } from './types'
-import uniqueId from '../../utility/uniqueId'
 
 import './input.scss'
 
@@ -53,8 +52,8 @@ const Input = forwardRef<HTMLInputElement, InputProps>((props, ref) => {
     }, [controlledValue, setValue])
 
     // ids for a11y wiring
-    const generatedIdRef = useRef(`input-${uniqueId()}`)
-    const id = idProp ?? generatedIdRef.current
+    const generatedId = useId()
+    const id = idProp ?? `input-${generatedId}`
     const helperId = helperText ? `${id}-helper` : undefined
     const errorId = errorText ? `${id}-error` : undefined
     const describedBy = useMemo(

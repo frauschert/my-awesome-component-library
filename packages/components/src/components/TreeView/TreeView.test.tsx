@@ -1,6 +1,7 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import { axe } from 'jest-axe'
 import TreeView, { TreeNode } from './TreeView'
 
 const mockData: TreeNode[] = [
@@ -513,6 +514,13 @@ describe('TreeView', () => {
 
             const updatedCheckbox = screen.getAllByRole('checkbox')[0]
             expect(updatedCheckbox).toBeChecked()
+        })
+
+        it('has no accessibility violations', async () => {
+            const { container } = render(
+                <TreeView data={mockData} defaultExpandAll />
+            )
+            expect(await axe(container)).toHaveNoViolations()
         })
     })
 })
