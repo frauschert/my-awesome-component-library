@@ -1,5 +1,6 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import {
     DragDropProvider,
     Draggable,
@@ -7,6 +8,8 @@ import {
     SortableList,
     DragHandle,
 } from './DragDrop'
+
+expect.extend(toHaveNoViolations)
 
 describe('DragDropProvider', () => {
     it('renders children', () => {
@@ -450,5 +453,47 @@ describe('Integration', () => {
         fireEvent.drop(dropZone2)
 
         expect(handleDrop2).toHaveBeenCalledWith({ id: 1 }, undefined)
+    })
+
+    it('ignores malformed or empty dataTransfer payload on drop without throwing', () => {
+        const handleDrop = jest.fn()
+        const { container } = render(
+            <DragDropProvider>
+                <DropZone onDrop={handleDrop} id="zone">
+                    <div>Zone</div>
+                </DropZone>
+            </DragDropProvider>
+        )
+
+        const dropZone = container.querySelector('.drop-zone')!
+        fireEvent.drop(dropZone, {
+            dataTransfer: { getData: () => 'not-valid-json' },
+        })
+        fireEvent.drop(dropZone, {
+            dataTransfer: { getData: () => '' },
+        })
+
+        expect(handleDrop).not.toHaveBeenCalled()
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <DragDropProvider>
+                <Draggable data={{ id: 1 }}>
+                    <div>Item</div>
+                </Draggable>
+                <DropZone onDrop={jest.fn()} id="zone">
+                    <div>Drop here</div>
+                </DropZone>
+                <DragHandle />
+                <SortableList
+                    items={[{ id: 1, name: 'First' }]}
+                    onReorder={jest.fn()}
+                    renderItem={(item) => <span>{String(item.name)}</span>}
+                    showHandle
+                />
+            </DragDropProvider>
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

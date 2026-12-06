@@ -1,60 +1,13 @@
-import React, {
-    createContext,
-    useContext,
-    useState,
-    useRef,
-    useCallback,
-    useEffect,
-} from 'react'
+import React, { useState, useRef, useCallback } from 'react'
+import { useDragContext } from './DragContext'
 import './DragDrop.scss'
 
-// Context for drag state
-type DragContextValue<T = unknown> = {
-    draggedItem: T | null
-    draggedIndex: number | null
-    draggedFrom: string | null
-    setDraggedItem: (item: T | null) => void
-    setDraggedIndex: (index: number | null) => void
-    setDraggedFrom: (from: string | null) => void
-}
-
-const DragContext = createContext<DragContextValue<unknown> | null>(null)
-
-const useDragContext = <T = unknown,>() => {
-    const context = useContext(DragContext) as DragContextValue<T> | null
-    if (!context) {
-        throw new Error('Drag components must be used within DragDropProvider')
-    }
-    return context
-}
-
-// Provider
-export type DragDropProviderProps = {
-    children: React.ReactNode
-}
-
-export const DragDropProvider = ({ children }: DragDropProviderProps) => {
-    const [draggedItem, setDraggedItem] = useState<unknown>(null)
-    const [draggedIndex, setDraggedIndex] = useState<number | null>(null)
-    const [draggedFrom, setDraggedFrom] = useState<string | null>(null)
-
-    return (
-        <DragContext.Provider
-            value={
-                {
-                    draggedItem,
-                    draggedIndex,
-                    draggedFrom,
-                    setDraggedItem,
-                    setDraggedIndex,
-                    setDraggedFrom,
-                } as DragContextValue<unknown>
-            }
-        >
-            {children}
-        </DragContext.Provider>
-    )
-}
+export { DragDropProvider } from './DragContext'
+export type { DragDropProviderProps } from './DragContext'
+export { SortableList } from './SortableList'
+export type { SortableItem, SortableListProps } from './SortableList'
+export { DragHandle } from './DragHandle'
+export type { DragHandleProps } from './DragHandle'
 
 // Draggable Component
 export type DraggableProps<T = unknown> = {
@@ -176,7 +129,6 @@ export const DropZone = <T = unknown,>({
             e.stopPropagation()
             setIsOver(true)
 
-            // Check if the dragged item is acceptable
             if (accept && context.draggedItem) {
                 const item = context.draggedItem as Record<string, unknown>
                 const itemType = item.type as string
@@ -203,12 +155,18 @@ export const DropZone = <T = unknown,>({
             e.stopPropagation()
             setIsOver(false)
 
-            const data =
-                context.draggedItem ??
-                (JSON.parse(e.dataTransfer.getData('text/plain')) as T)
-            const index = context.draggedIndex
+            let data = context.draggedItem
+            if (data == null) {
+                const raw = e.dataTransfer?.getData('text/plain')
+                if (!raw) return
+                try {
+                    data = JSON.parse(raw) as T
+                } catch {
+                    return
+                }
+            }
 
-            onDrop(data, index ?? undefined)
+            onDrop(data, context.draggedIndex ?? undefined)
         },
         [disabled, canDrop, context.draggedItem, context.draggedIndex, onDrop]
     )
@@ -236,165 +194,6 @@ export const DropZone = <T = unknown,>({
             {children}
             {showDropIndicator && isOver && canDrop && (
                 <div className="drop-zone__indicator">Drop here</div>
-            )}
-        </div>
-    )
-}
-
-// Sortable List Component
-export type SortableItem = {
-    id: string | number
-    [key: string]: unknown
-}
-
-export type SortableListProps<T extends SortableItem> = {
-    items: T[]
-    onReorder: (items: T[]) => void
-    renderItem: (item: T, index: number) => React.ReactNode
-    className?: string
-    disabled?: boolean
-    showHandle?: boolean
-}
-
-export const SortableList = <T extends SortableItem>({
-    items,
-    onReorder,
-    renderItem,
-    className = '',
-    disabled = false,
-    showHandle = false,
-}: SortableListProps<T>) => {
-    const [localItems, setLocalItems] = useState(items)
-    const [draggedIndex, setDraggedIndex] = useState<number | null>(null)
-    const [dragOverIndex, setDragOverIndex] = useState<number | null>(null)
-
-    useEffect(() => {
-        setLocalItems(items)
-    }, [items])
-
-    const handleDragStart = useCallback((index: number) => {
-        setDraggedIndex(index)
-    }, [])
-
-    const handleDragEnd = useCallback(() => {
-        setDraggedIndex(null)
-        setDragOverIndex(null)
-    }, [])
-
-    const handleDragOver = useCallback(
-        (e: React.DragEvent, index: number) => {
-            if (disabled) return
-            e.preventDefault()
-            setDragOverIndex(index)
-        },
-        [disabled]
-    )
-
-    const handleDrop = useCallback(
-        (e: React.DragEvent, dropIndex: number) => {
-            if (disabled || draggedIndex === null) return
-            e.preventDefault()
-
-            const newItems = [...localItems]
-            const [draggedItem] = newItems.splice(draggedIndex, 1)
-            newItems.splice(dropIndex, 0, draggedItem)
-
-            setLocalItems(newItems)
-            onReorder(newItems)
-            setDraggedIndex(null)
-            setDragOverIndex(null)
-        },
-        [disabled, draggedIndex, localItems, onReorder]
-    )
-
-    const sortableClasses = [
-        'sortable-list',
-        className,
-        disabled && 'sortable-list--disabled',
-    ]
-        .filter(Boolean)
-        .join(' ')
-
-    return (
-        <div className={sortableClasses}>
-            {localItems.map((item, index) => {
-                const isDragging = draggedIndex === index
-                const isOver = dragOverIndex === index
-
-                const itemClasses = [
-                    'sortable-list__item',
-                    isDragging && 'sortable-list__item--dragging',
-                    isOver && 'sortable-list__item--over',
-                ]
-                    .filter(Boolean)
-                    .join(' ')
-
-                return (
-                    <div
-                        key={item.id}
-                        className={itemClasses}
-                        draggable={!disabled}
-                        onDragStart={() => handleDragStart(index)}
-                        onDragEnd={handleDragEnd}
-                        onDragOver={(e) => handleDragOver(e, index)}
-                        onDrop={(e) => handleDrop(e, index)}
-                    >
-                        {showHandle && (
-                            <div
-                                className="sortable-list__handle"
-                                aria-label="Drag handle"
-                            >
-                                <svg
-                                    width="16"
-                                    height="16"
-                                    viewBox="0 0 16 16"
-                                    fill="currentColor"
-                                >
-                                    <circle cx="4" cy="4" r="1.5" />
-                                    <circle cx="4" cy="8" r="1.5" />
-                                    <circle cx="4" cy="12" r="1.5" />
-                                    <circle cx="12" cy="4" r="1.5" />
-                                    <circle cx="12" cy="8" r="1.5" />
-                                    <circle cx="12" cy="12" r="1.5" />
-                                </svg>
-                            </div>
-                        )}
-                        <div className="sortable-list__content">
-                            {renderItem(item, index)}
-                        </div>
-                    </div>
-                )
-            })}
-        </div>
-    )
-}
-
-// Drag Handle Component (for use with Draggable handle mode)
-export type DragHandleProps = {
-    children?: React.ReactNode
-    className?: string
-}
-
-export const DragHandle: React.FC<DragHandleProps> = ({
-    children,
-    className = '',
-}) => {
-    return (
-        <div className={`drag-handle ${className}`} draggable={true}>
-            {children || (
-                <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 16 16"
-                    fill="currentColor"
-                >
-                    <circle cx="4" cy="4" r="1.5" />
-                    <circle cx="4" cy="8" r="1.5" />
-                    <circle cx="4" cy="12" r="1.5" />
-                    <circle cx="12" cy="4" r="1.5" />
-                    <circle cx="12" cy="8" r="1.5" />
-                    <circle cx="12" cy="12" r="1.5" />
-                </svg>
             )}
         </div>
     )

@@ -1,15 +1,13 @@
-import React, { useState, useRef, useCallback } from 'react'
-import { useOnClickOutside } from '@frauschert/react-hooks'
+import React, { useState, useRef, useId } from 'react'
+import { useControllableState, useOnClickOutside } from '@frauschert/react-hooks'
 import { classNames } from '../../utility/classnames'
 import {
     CalendarDateFormat,
-    DAYS,
-    MONTHS,
     formatCalendarDate as formatSingleDate,
-    getDaysInMonth,
     isDateOutOfBounds,
     isSameDay,
 } from '../../utility/calendar'
+import { CalendarMonth } from './CalendarMonth'
 import './DateRangePicker.scss'
 
 export interface DateRange {
@@ -63,9 +61,12 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
     className,
     dateFormat = 'MM/DD/YYYY',
 }) => {
-    const isControlled = controlledValue !== undefined
-    const [internalRange, setInternalRange] = useState<DateRange>(defaultValue)
-    const range = isControlled ? controlledValue : internalRange
+    const inputId = useId()
+    const { value: range, setValue: setRange } = useControllableState({
+        value: controlledValue,
+        defaultValue,
+        onChange,
+    })
 
     const [isOpen, setIsOpen] = useState(false)
     const [leftMonth, setLeftMonth] = useState(range.start || new Date())
@@ -87,14 +88,6 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
         if (isOpen) setIsOpen(false)
     })
 
-    const setRange = useCallback(
-        (r: DateRange) => {
-            if (!isControlled) setInternalRange(r)
-            onChange?.(r)
-        },
-        [isControlled, onChange]
-    )
-
     const isDateDisabled = (date: Date): boolean =>
         isDateOutOfBounds(date, minDate, maxDate)
 
@@ -104,17 +97,14 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
         if (phase === 'start') {
             setRange({ start: date, end: null })
             setPhase('end')
+        } else if (range.start && date < range.start) {
+            // Clicked before start — restart selection from this date
+            setRange({ start: date, end: null })
+            setPhase('end')
         } else {
-            // phase === 'end'
-            if (range.start && date < range.start) {
-                // Clicked before start — restart
-                setRange({ start: date, end: null })
-                setPhase('end')
-            } else {
-                setRange({ start: range.start, end: date })
-                setPhase('start')
-                setIsOpen(false)
-            }
+            setRange({ start: range.start, end: date })
+            setPhase('start')
+            setIsOpen(false)
         }
     }
 
@@ -155,6 +145,10 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
         setPhase('start')
     }
 
+    const handleDayHover = (day: Date) => {
+        if (phase === 'end') setHovered(day)
+    }
+
     const displayValue = (() => {
         if (range.start && range.end) {
             return `${formatSingleDate(
@@ -167,65 +161,6 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
         }
         return ''
     })()
-
-    const renderCalendar = (monthDate: Date) => {
-        const days = getDaysInMonth(
-            monthDate.getFullYear(),
-            monthDate.getMonth()
-        )
-        return (
-            <div className="daterangepicker__calendar">
-                <div className="daterangepicker__month-title">
-                    {MONTHS[monthDate.getMonth()]} {monthDate.getFullYear()}
-                </div>
-                <div className="daterangepicker__weekdays">
-                    {DAYS.map((d) => (
-                        <div key={d} className="daterangepicker__weekday">
-                            {d}
-                        </div>
-                    ))}
-                </div>
-                <div className="daterangepicker__days">
-                    {days.map((day, idx) => {
-                        const isCurrentMonth =
-                            day.getMonth() === monthDate.getMonth()
-                        const disabledDay = isDateDisabled(day)
-                        const today = isSameDay(day, new Date())
-                        const selected = isRangeStart(day) || isRangeEnd(day)
-                        const inRange = isInRange(day)
-
-                        return (
-                            <button
-                                key={idx}
-                                type="button"
-                                className={classNames('daterangepicker__day', {
-                                    'daterangepicker__day--other-month':
-                                        !isCurrentMonth,
-                                    'daterangepicker__day--selected': selected,
-                                    'daterangepicker__day--in-range': inRange,
-                                    'daterangepicker__day--range-start':
-                                        isRangeStart(day),
-                                    'daterangepicker__day--range-end':
-                                        isRangeEnd(day),
-                                    'daterangepicker__day--today': today,
-                                    'daterangepicker__day--disabled':
-                                        disabledDay,
-                                })}
-                                disabled={disabledDay}
-                                onClick={() => handleDayClick(day)}
-                                onMouseEnter={() =>
-                                    phase === 'end' && setHovered(day)
-                                }
-                                aria-label={formatSingleDate(day, dateFormat)}
-                            >
-                                {day.getDate()}
-                            </button>
-                        )
-                    })}
-                </div>
-            </div>
-        )
-    }
 
     return (
         <div
@@ -240,7 +175,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
             )}
         >
             {label && (
-                <label className="daterangepicker__label">
+                <label htmlFor={inputId} className="daterangepicker__label">
                     {label}
                     {required && (
                         <span className="daterangepicker__required">*</span>
@@ -252,6 +187,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                 onClick={() => !disabled && setIsOpen(!isOpen)}
             >
                 <input
+                    id={inputId}
                     type="text"
                     className="daterangepicker__input"
                     value={displayValue}
@@ -301,8 +237,26 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                         </button>
                     </div>
                     <div className="daterangepicker__calendars">
-                        {renderCalendar(leftMonth)}
-                        {renderCalendar(rightMonth)}
+                        <CalendarMonth
+                            monthDate={leftMonth}
+                            dateFormat={dateFormat}
+                            isDateDisabled={isDateDisabled}
+                            isRangeStart={isRangeStart}
+                            isRangeEnd={isRangeEnd}
+                            isInRange={isInRange}
+                            onDayClick={handleDayClick}
+                            onDayHover={handleDayHover}
+                        />
+                        <CalendarMonth
+                            monthDate={rightMonth}
+                            dateFormat={dateFormat}
+                            isDateDisabled={isDateDisabled}
+                            isRangeStart={isRangeStart}
+                            isRangeEnd={isRangeEnd}
+                            isInRange={isInRange}
+                            onDayClick={handleDayClick}
+                            onDayHover={handleDayHover}
+                        />
                     </div>
                 </div>
             )}
