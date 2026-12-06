@@ -1,7 +1,10 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import { ButtonGroup, ButtonGroupButton } from './ButtonGroup'
+
+expect.extend(toHaveNoViolations)
 
 const basicButtons: ButtonGroupButton[] = [
     { id: 'btn1', label: 'Button 1' },
@@ -390,5 +393,10 @@ describe('ButtonGroup', () => {
             const button3 = screen.getByText('Button 3').closest('button')
             expect(button3).toHaveClass('button-group__button--last')
         })
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(<ButtonGroup buttons={basicButtons} />)
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

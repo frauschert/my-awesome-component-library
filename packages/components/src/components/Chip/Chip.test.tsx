@@ -1,7 +1,10 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import { Chip } from './Chip'
+
+expect.extend(toHaveNoViolations)
 
 describe('Chip', () => {
     it('renders with label', () => {
@@ -232,5 +235,12 @@ describe('Chip', () => {
         )
         expect(screen.getByTestId('icon')).toBeInTheDocument()
         expect(screen.getByLabelText('Remove Test')).toBeInTheDocument()
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <Chip label="React" dismissible onDismiss={jest.fn()} />
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

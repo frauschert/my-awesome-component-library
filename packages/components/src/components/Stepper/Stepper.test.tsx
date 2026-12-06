@@ -1,7 +1,10 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import { Stepper, Step } from './Stepper'
+
+expect.extend(toHaveNoViolations)
 
 const mockSteps: Step[] = [
     { id: 'step1', label: 'First Step', description: 'First description' },
@@ -222,5 +225,17 @@ describe('Stepper', () => {
         expect(
             container.querySelector('.stepper__connector')
         ).not.toBeInTheDocument()
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <Stepper
+                steps={mockSteps}
+                activeStep={1}
+                clickable
+                onStepClick={jest.fn()}
+            />
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

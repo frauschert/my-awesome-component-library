@@ -1,7 +1,10 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import Toolbar from './Toolbar'
+
+expect.extend(toHaveNoViolations)
 
 describe('Toolbar', () => {
     it('renders children', () => {
@@ -63,5 +66,14 @@ describe('Toolbar', () => {
     it('applies custom className', () => {
         render(<Toolbar className="my-toolbar">Content</Toolbar>)
         expect(screen.getByRole('toolbar')).toHaveClass('my-toolbar')
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <Toolbar ariaLabel="Formatting">
+                <button type="button">Bold</button>
+            </Toolbar>
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

@@ -1,7 +1,10 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import { VirtualList } from './VirtualList'
+
+expect.extend(toHaveNoViolations)
 
 const generateItems = (count: number) =>
     Array.from({ length: count }, (_, i) => ({
@@ -347,5 +350,17 @@ describe('VirtualList', () => {
                 expect.any(Number)
             )
         })
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <VirtualList
+                items={generateItems(20)}
+                height={300}
+                itemHeight={40}
+                renderItem={(item) => <div>{item.title}</div>}
+            />
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

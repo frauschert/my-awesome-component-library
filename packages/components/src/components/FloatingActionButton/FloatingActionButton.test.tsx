@@ -1,7 +1,10 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import FloatingActionButton from './FloatingActionButton'
+
+expect.extend(toHaveNoViolations)
 
 const PlusIcon = () => (
     <svg viewBox="0 0 24 24" data-testid="plus-icon">
@@ -316,5 +319,12 @@ describe('FloatingActionButton', () => {
 
             expect(ref.current).toBeInstanceOf(HTMLButtonElement)
         })
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <FloatingActionButton icon={<PlusIcon />} aria-label="Add item" />
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

@@ -1,6 +1,9 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import Timeline from './Timeline'
+
+expect.extend(toHaveNoViolations)
 
 const mockItems = [
     {
@@ -208,5 +211,10 @@ describe('Timeline', () => {
         expect(screen.getByText('Event 1')).toBeInTheDocument()
         expect(screen.getByText('Event 2')).toBeInTheDocument()
         expect(screen.getByText('Event 3')).toBeInTheDocument()
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(<Timeline items={mockItems} />)
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

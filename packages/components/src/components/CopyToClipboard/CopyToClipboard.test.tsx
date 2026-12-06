@@ -1,7 +1,10 @@
 import React from 'react'
 import { render, screen, act, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import CopyToClipboard from './CopyToClipboard'
+
+expect.extend(toHaveNoViolations)
 
 describe('CopyToClipboard', () => {
     it('renders with default label', () => {
@@ -92,5 +95,10 @@ describe('CopyToClipboard', () => {
         await waitFor(() => {
             expect(screen.getByText('Done!')).toBeInTheDocument()
         })
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(<CopyToClipboard text="hello world" />)
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

@@ -1,7 +1,10 @@
 import React from 'react'
 import { render } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import ProgressCircular from './ProgressCircular'
+
+expect.extend(toHaveNoViolations)
 
 describe('ProgressCircular', () => {
     it('renders with default props', () => {
@@ -106,5 +109,14 @@ describe('ProgressCircular', () => {
             '.svg-pi-indicator'
         ) as SVGCircleElement
         expect(indicator.getAttribute('stroke-linecap')).toBe('butt')
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <ProgressCircular progress={75} size={150}>
+                Loading
+            </ProgressCircular>
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

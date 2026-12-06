@@ -1,6 +1,9 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import { ProgressBar } from './ProgressBar'
+
+expect.extend(toHaveNoViolations)
 
 describe('ProgressBar', () => {
     it('renders with value', () => {
@@ -225,5 +228,12 @@ describe('ProgressBar', () => {
         )
         expect(screen.getByText('Custom')).toBeInTheDocument()
         expect(screen.queryByText('50%')).not.toBeInTheDocument()
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <ProgressBar value={50} label="Upload progress" />
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })
