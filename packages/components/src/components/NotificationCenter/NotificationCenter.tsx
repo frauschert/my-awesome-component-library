@@ -1,148 +1,35 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import { classNames } from '../../utility/classnames'
 import Portal from '../Portal'
+import {
+    NotificationCenterProvider,
+    useNotificationCenter,
+} from './NotificationContext'
+import { NotificationItemRow } from './NotificationItemRow'
+import type {
+    NotificationAction,
+    NotificationCenterProps,
+    NotificationItem,
+} from './types'
 import './notification-center.scss'
 
-export type NotificationItem = {
-    id: string
-    content: React.ReactNode
-    variant?: 'info' | 'success' | 'warn' | 'error'
-    timestamp: number
-    read?: boolean
-    title?: string
-    actions?: NotificationAction[]
-}
+export { NotificationCenterProvider, useNotificationCenter }
+export type { NotificationAction, NotificationCenterProps, NotificationItem }
 
-export type NotificationAction = {
-    label: string
-    onClick: (id: string) => void
-    variant?: 'primary' | 'secondary' | 'danger'
-}
-
-export type NotificationCenterProps = {
-    /** Maximum number of notifications to store (older ones are removed) */
-    maxNotifications?: number
-    /** Position of the notification center panel */
-    position?: 'right' | 'left'
-    /** Custom trigger button (if not provided, uses default bell icon) */
-    trigger?: React.ReactNode
-    /** Callback when a notification is clicked */
-    onNotificationClick?: (notification: NotificationItem) => void
-    /** Callback when a notification is removed */
-    onNotificationRemove?: (id: string) => void
-    /** Callback when all notifications are cleared */
-    onClearAll?: () => void
-    /** Custom empty state message */
-    emptyMessage?: string
-    /** Whether to show timestamp */
-    showTimestamp?: boolean
-    /** Whether to group by date */
-    groupByDate?: boolean
-    /** Additional CSS class */
-    className?: string
-}
-
-type NotificationCenterContextValue = {
-    notifications: NotificationItem[]
-    addNotification: (
-        notification: Omit<NotificationItem, 'id' | 'timestamp'>
-    ) => void
-    removeNotification: (id: string) => void
-    markAsRead: (id: string) => void
-    markAllAsRead: () => void
-    clearAll: () => void
-    unreadCount: number
-}
-
-const NotificationCenterContext =
-    React.createContext<NotificationCenterContextValue | null>(null)
-
-export const useNotificationCenter = () => {
-    const context = React.useContext(NotificationCenterContext)
-    if (!context) {
-        throw new Error(
-            'useNotificationCenter must be used within NotificationCenterProvider'
-        )
-    }
-    return context
-}
-
-export const NotificationCenterProvider: React.FC<{
-    children: React.ReactNode
-    maxNotifications?: number
-}> = ({ children, maxNotifications = 50 }) => {
-    const [notifications, setNotifications] = useState<NotificationItem[]>([])
-
-    const addNotification = useCallback(
-        (notification: Omit<NotificationItem, 'id' | 'timestamp'>) => {
-            const newNotification: NotificationItem = {
-                ...notification,
-                id: `notif-${Date.now()}-${Math.random()
-                    .toString(36)
-                    .substr(2, 9)}`,
-                timestamp: Date.now(),
-                read: false,
-            }
-
-            setNotifications((prev) => {
-                const updated = [newNotification, ...prev]
-                // Keep only maxNotifications
-                return updated.slice(0, maxNotifications)
-            })
-        },
-        [maxNotifications]
-    )
-
-    const removeNotification = useCallback((id: string) => {
-        setNotifications((prev) => prev.filter((n) => n.id !== id))
-    }, [])
-
-    const markAsRead = useCallback((id: string) => {
-        setNotifications((prev) =>
-            prev.map((n) => (n.id === id ? { ...n, read: true } : n))
-        )
-    }, [])
-
-    const markAllAsRead = useCallback(() => {
-        setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
-    }, [])
-
-    const clearAll = useCallback(() => {
-        setNotifications([])
-    }, [])
-
-    const unreadCount = useMemo(
-        () => notifications.filter((n) => !n.read).length,
-        [notifications]
-    )
-
-    const value = useMemo(
-        () => ({
-            notifications,
-            addNotification,
-            removeNotification,
-            markAsRead,
-            markAllAsRead,
-            clearAll,
-            unreadCount,
-        }),
-        [
-            notifications,
-            addNotification,
-            removeNotification,
-            markAsRead,
-            markAllAsRead,
-            clearAll,
-            unreadCount,
-        ]
-    )
-
-    return (
-        <NotificationCenterContext.Provider value={value}>
-            {children}
-        </NotificationCenterContext.Provider>
-    )
-}
+const BellIcon: React.FC = () => (
+    <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+    >
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+    </svg>
+)
 
 const NotificationCenter: React.FC<NotificationCenterProps> = ({
     position = 'right',
@@ -208,7 +95,6 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
     const handleToggle = () => {
         setIsOpen((prev) => !prev)
         if (!isOpen && unreadCount > 0) {
-            // Mark all as read when opening
             setTimeout(() => markAllAsRead(), 500)
         }
     }
@@ -229,23 +115,6 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
     const handleClearAll = () => {
         clearAll()
         onClearAll?.()
-    }
-
-    const formatTimestamp = (timestamp: number) => {
-        const now = Date.now()
-        const diff = now - timestamp
-        const seconds = Math.floor(diff / 1000)
-        const minutes = Math.floor(seconds / 60)
-        const hours = Math.floor(minutes / 60)
-        const days = Math.floor(hours / 24)
-
-        if (seconds < 60) return 'Just now'
-        if (minutes < 60) return `${minutes}m ago`
-        if (hours < 24) return `${hours}h ago`
-        if (days < 7) return `${days}d ago`
-
-        const date = new Date(timestamp)
-        return date.toLocaleDateString()
     }
 
     const groupedNotifications = useMemo(() => {
@@ -282,6 +151,7 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
     return (
         <>
             <button
+                type="button"
                 className={classNames(
                     'notification-center__trigger',
                     className
@@ -293,17 +163,7 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
             >
                 {trigger || (
                     <div className="notification-center__bell">
-                        <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        >
-                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-                        </svg>
+                        <BellIcon />
                         {unreadCount > 0 && (
                             <span className="notification-center__badge">
                                 {unreadCount > 99 ? '99+' : unreadCount}
@@ -343,17 +203,7 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
                         <div className="notification-center__body">
                             {notifications.length === 0 ? (
                                 <div className="notification-center__empty">
-                                    <svg
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="2"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                    >
-                                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                                        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-                                    </svg>
+                                    <BellIcon />
                                     <p>{emptyMessage}</p>
                                 </div>
                             ) : (
@@ -368,137 +218,23 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
                                                 )}
                                                 {group.notifications.map(
                                                     (notification) => (
-                                                        <div
+                                                        <NotificationItemRow
                                                             key={
                                                                 notification.id
                                                             }
-                                                            className={classNames(
-                                                                'notification-center__item',
-                                                                `notification-center__item--${
-                                                                    notification.variant ||
-                                                                    'info'
-                                                                }`,
-                                                                {
-                                                                    'notification-center__item--unread':
-                                                                        !notification.read,
-                                                                }
-                                                            )}
-                                                            onClick={() =>
-                                                                handleNotificationClick(
-                                                                    notification
-                                                                )
+                                                            notification={
+                                                                notification
                                                             }
-                                                            role="button"
-                                                            tabIndex={0}
-                                                            onKeyDown={(e) => {
-                                                                if (
-                                                                    e.key ===
-                                                                        'Enter' ||
-                                                                    e.key ===
-                                                                        ' '
-                                                                ) {
-                                                                    e.preventDefault()
-                                                                    handleNotificationClick(
-                                                                        notification
-                                                                    )
-                                                                }
-                                                            }}
-                                                        >
-                                                            <div className="notification-center__item-indicator" />
-                                                            <div className="notification-center__item-content">
-                                                                {notification.title && (
-                                                                    <div className="notification-center__item-title">
-                                                                        {
-                                                                            notification.title
-                                                                        }
-                                                                    </div>
-                                                                )}
-                                                                <div className="notification-center__item-text">
-                                                                    {
-                                                                        notification.content
-                                                                    }
-                                                                </div>
-                                                                {showTimestamp && (
-                                                                    <div className="notification-center__item-timestamp">
-                                                                        {formatTimestamp(
-                                                                            notification.timestamp
-                                                                        )}
-                                                                    </div>
-                                                                )}
-                                                                {notification.actions &&
-                                                                    notification
-                                                                        .actions
-                                                                        .length >
-                                                                        0 && (
-                                                                        <div className="notification-center__item-actions">
-                                                                            {notification.actions.map(
-                                                                                (
-                                                                                    action,
-                                                                                    idx
-                                                                                ) => (
-                                                                                    <button
-                                                                                        key={
-                                                                                            idx
-                                                                                        }
-                                                                                        className={classNames(
-                                                                                            'notification-center__item-action',
-                                                                                            `notification-center__item-action--${
-                                                                                                action.variant ||
-                                                                                                'secondary'
-                                                                                            }`
-                                                                                        )}
-                                                                                        onClick={(
-                                                                                            e
-                                                                                        ) => {
-                                                                                            e.stopPropagation()
-                                                                                            action.onClick(
-                                                                                                notification.id
-                                                                                            )
-                                                                                        }}
-                                                                                        type="button"
-                                                                                    >
-                                                                                        {
-                                                                                            action.label
-                                                                                        }
-                                                                                    </button>
-                                                                                )
-                                                                            )}
-                                                                        </div>
-                                                                    )}
-                                                            </div>
-                                                            <button
-                                                                className="notification-center__item-remove"
-                                                                onClick={(e) =>
-                                                                    handleRemove(
-                                                                        notification.id,
-                                                                        e
-                                                                    )
-                                                                }
-                                                                aria-label="Remove notification"
-                                                                type="button"
-                                                            >
-                                                                <svg
-                                                                    viewBox="0 0 24 24"
-                                                                    fill="none"
-                                                                    stroke="currentColor"
-                                                                    strokeWidth="2"
-                                                                    strokeLinecap="round"
-                                                                >
-                                                                    <line
-                                                                        x1="18"
-                                                                        y1="6"
-                                                                        x2="6"
-                                                                        y2="18"
-                                                                    />
-                                                                    <line
-                                                                        x1="6"
-                                                                        y1="6"
-                                                                        x2="18"
-                                                                        y2="18"
-                                                                    />
-                                                                </svg>
-                                                            </button>
-                                                        </div>
+                                                            showTimestamp={
+                                                                showTimestamp
+                                                            }
+                                                            onClick={
+                                                                handleNotificationClick
+                                                            }
+                                                            onRemove={
+                                                                handleRemove
+                                                            }
+                                                        />
                                                     )
                                                 )}
                                             </div>

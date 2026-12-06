@@ -2,9 +2,9 @@ export { default } from './NotificationCenter'
 export {
     NotificationCenterProvider,
     useNotificationCenter,
-} from './NotificationCenter'
+} from './NotificationContext'
 export type {
     NotificationCenterProps,
     NotificationItem,
     NotificationAction,
-} from './NotificationCenter'
+} from './types'
