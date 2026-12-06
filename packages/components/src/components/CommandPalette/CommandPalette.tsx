@@ -1,31 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useControllableState } from '@frauschert/react-hooks'
 import Portal from '../Portal'
-import './command-palette.scss'
 import { classNames } from '../../utility/classnames'
+import { CommandPaletteList } from './CommandPaletteList'
+import type { CommandItem, CommandPaletteProps } from './types'
+import './command-palette.scss'
 
-export interface CommandItem {
-    id: string
-    title: string
-    description?: string
-    icon?: React.ReactNode
-    shortcut?: string
-    group?: string
-    onSelect?: () => void
-}
-
-export interface CommandPaletteProps {
-    commands: CommandItem[]
-    open?: boolean
-    defaultOpen?: boolean
-    onOpenChange?: (open: boolean) => void
-    placeholder?: string
-    maxResults?: number
-    shortcut?: string // display text like 'Ctrl+K'
-    ariaLabel?: string
-    emptyStateMessage?: string
-    showRecentCommands?: boolean
-    maxRecentCommands?: number
-}
+export type { CommandItem, CommandPaletteProps } from './types'
 
 const DEFAULT_MAX = 10
 
@@ -78,9 +59,11 @@ const CommandPalette = ({
     showRecentCommands = true,
     maxRecentCommands = 5,
 }: CommandPaletteProps) => {
-    const [internalOpen, setInternalOpen] = useState(defaultOpen)
-    const isControlled = controlledOpen !== undefined
-    const isOpen = isControlled ? (controlledOpen as boolean) : internalOpen
+    const { value: isOpen, setValue: setOpen } = useControllableState({
+        value: controlledOpen,
+        defaultValue: defaultOpen,
+        onChange: onOpenChange,
+    })
 
     const [query, setQuery] = useState('')
     const [activeIndex, setActiveIndex] = useState(0)
@@ -89,14 +72,6 @@ const CommandPalette = ({
     const inputRef = useRef<HTMLInputElement | null>(null)
     const listRef = useRef<HTMLUListElement | null>(null)
     const itemRefs = useRef<Map<number, HTMLLIElement>>(new Map())
-
-    const setOpen = useCallback(
-        (open: boolean) => {
-            if (!isControlled) setInternalOpen(open)
-            onOpenChange?.(open)
-        },
-        [isControlled, onOpenChange]
-    )
 
     useShortcut('k', (e) => {
         // don't open when typing in inputs
@@ -121,14 +96,12 @@ const CommandPalette = ({
     }, [isOpen])
 
     const filtered = useMemo(() => {
-        // When no query and recent commands enabled, show recent commands first
         if (!query && showRecentCommands && recentCommandIds.length > 0) {
             const recentCommands = recentCommandIds
                 .map((id) => commands.find((c) => c.id === id))
                 .filter((c): c is CommandItem => c !== undefined)
                 .slice(0, maxRecentCommands)
 
-            // Add remaining commands that aren't recent
             const recentIds = new Set(recentCommands.map((c) => c.id))
             const otherCommands = commands
                 .filter((c) => !recentIds.has(c.id))
@@ -137,14 +110,13 @@ const CommandPalette = ({
             return [...recentCommands, ...otherCommands]
         }
 
-        const matches = commands
+        return commands
             .filter(
                 (c) =>
                     fuzzyMatch(query, c.title) ||
                     fuzzyMatch(query, c.description || '')
             )
             .slice(0, maxResults)
-        return matches
     }, [
         commands,
         query,
@@ -164,7 +136,6 @@ const CommandPalette = ({
         return groups
     }, [filtered])
 
-    // Flat list in visual rendering order (grouped)
     const visualOrder = useMemo(() => {
         const result: CommandItem[] = []
         for (const items of Object.values(grouped)) {
@@ -177,19 +148,31 @@ const CommandPalette = ({
         if (activeIndex >= visualOrder.length) setActiveIndex(0)
     }, [visualOrder.length, activeIndex])
 
-    // Scroll active item into view
     useEffect(() => {
         const activeElement = itemRefs.current.get(activeIndex)
-        if (activeElement && listRef.current) {
-            // Check if scrollIntoView is available (not available in some test environments)
-            if (typeof activeElement.scrollIntoView === 'function') {
-                activeElement.scrollIntoView({
-                    block: 'nearest',
-                    behavior: 'smooth',
-                })
-            }
+        if (
+            activeElement &&
+            listRef.current &&
+            typeof activeElement.scrollIntoView === 'function'
+        ) {
+            activeElement.scrollIntoView({
+                block: 'nearest',
+                behavior: 'smooth',
+            })
         }
     }, [activeIndex])
+
+    const selectCommand = useCallback(
+        (item: CommandItem) => {
+            setRecentCommandIds((prev) => {
+                const withoutCurrent = prev.filter((id) => id !== item.id)
+                return [item.id, ...withoutCurrent].slice(0, maxRecentCommands)
+            })
+            item.onSelect?.()
+            setOpen(false)
+        },
+        [maxRecentCommands, setOpen]
+    )
 
     const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
         if (!isOpen) return
@@ -200,10 +183,12 @@ const CommandPalette = ({
         } else if (e.key === 'ArrowDown') {
             e.preventDefault()
             e.stopPropagation()
+            if (visualOrder.length === 0) return
             setActiveIndex((i) => (i + 1) % visualOrder.length)
         } else if (e.key === 'ArrowUp') {
             e.preventDefault()
             e.stopPropagation()
+            if (visualOrder.length === 0) return
             setActiveIndex(
                 (i) => (i - 1 + visualOrder.length) % visualOrder.length
             )
@@ -212,164 +197,58 @@ const CommandPalette = ({
             e.stopPropagation()
             const item = visualOrder[activeIndex]
             if (item) {
-                // Track recent command
-                setRecentCommandIds((prev) => {
-                    const filtered = prev.filter((id) => id !== item.id)
-                    return [item.id, ...filtered].slice(0, maxRecentCommands)
-                })
-                item.onSelect?.()
-                setOpen(false)
+                selectCommand(item)
             }
         }
     }
 
-    const renderList = () => (
-        <div
-            className={classNames('command-palette__overlay', {
-                'command-palette__overlay--visible': isOpen,
-            })}
-            role="dialog"
-            aria-label={ariaLabel}
-        >
-            <div
-                className="command-palette__backdrop"
-                onClick={() => setOpen(false)}
-            />
-            <div className="command-palette__container">
-                <div className="command-palette__input-wrap">
-                    <input
-                        ref={inputRef}
-                        className="command-palette__input"
-                        placeholder={placeholder}
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        onKeyDown={handleInputKeyDown}
-                        aria-label={placeholder}
-                    />
-                    <div className="command-palette__shortcut">{shortcut}</div>
-                </div>
-                {visualOrder.length === 0 ? (
-                    <div className="command-palette__empty">
-                        <div className="command-palette__empty-icon">🔍</div>
-                        <div className="command-palette__empty-message">
-                            {emptyStateMessage}
-                        </div>
-                        {query && (
-                            <div className="command-palette__empty-hint">
-                                Try a different search term
-                            </div>
-                        )}
-                    </div>
-                ) : (
-                    <ul
-                        className="command-palette__list"
-                        ref={listRef}
-                        role="listbox"
-                    >
-                        {Object.entries(grouped).map(([groupName, items]) => (
-                            <React.Fragment key={groupName}>
-                                <li
-                                    className="command-palette__group"
-                                    aria-hidden
-                                >
-                                    {groupName}
-                                </li>
-                                {items.map((item) => {
-                                    const visualIndex =
-                                        visualOrder.indexOf(item)
-                                    const active = visualIndex === activeIndex
-                                    return (
-                                        <li
-                                            key={item.id}
-                                            ref={(el) => {
-                                                if (el) {
-                                                    itemRefs.current.set(
-                                                        visualIndex,
-                                                        el
-                                                    )
-                                                } else {
-                                                    itemRefs.current.delete(
-                                                        visualIndex
-                                                    )
-                                                }
-                                            }}
-                                            role="option"
-                                            aria-selected={active}
-                                            data-index={visualIndex}
-                                            className={classNames(
-                                                'command-palette__item',
-                                                {
-                                                    'command-palette__item--active':
-                                                        active,
-                                                }
-                                            )}
-                                            onMouseEnter={() =>
-                                                setActiveIndex(visualIndex)
-                                            }
-                                            onMouseDown={(e) => {
-                                                // prevent blur
-                                                e.preventDefault()
-                                                // Track recent command
-                                                setRecentCommandIds((prev) => {
-                                                    const filtered =
-                                                        prev.filter(
-                                                            (id) =>
-                                                                id !== item.id
-                                                        )
-                                                    return [
-                                                        item.id,
-                                                        ...filtered,
-                                                    ].slice(
-                                                        0,
-                                                        maxRecentCommands
-                                                    )
-                                                })
-                                                item.onSelect?.()
-                                                setOpen(false)
-                                            }}
-                                        >
-                                            {item.icon && (
-                                                <div className="command-palette__item-icon">
-                                                    {item.icon}
-                                                </div>
-                                            )}
-                                            <div className="command-palette__item-content">
-                                                <div className="command-palette__item-title">
-                                                    {item.title}
-                                                    {!query &&
-                                                        showRecentCommands &&
-                                                        recentCommandIds.includes(
-                                                            item.id
-                                                        ) && (
-                                                            <span className="command-palette__recent-badge">
-                                                                Recent
-                                                            </span>
-                                                        )}
-                                                </div>
-                                                {item.description && (
-                                                    <div className="command-palette__item-desc">
-                                                        {item.description}
-                                                    </div>
-                                                )}
-                                            </div>
-                                            {item.shortcut && (
-                                                <div className="command-palette__item-shortcut">
-                                                    {item.shortcut}
-                                                </div>
-                                            )}
-                                        </li>
-                                    )
-                                })}
-                            </React.Fragment>
-                        ))}
-                    </ul>
-                )}
-            </div>
-        </div>
-    )
-
     if (!isOpen) return null
-    return <Portal wrapperId="command-palette-portal">{renderList()}</Portal>
+
+    return (
+        <Portal wrapperId="command-palette-portal">
+            <div
+                className={classNames('command-palette__overlay', {
+                    'command-palette__overlay--visible': isOpen,
+                })}
+                role="dialog"
+                aria-label={ariaLabel}
+            >
+                <div
+                    className="command-palette__backdrop"
+                    onClick={() => setOpen(false)}
+                />
+                <div className="command-palette__container">
+                    <div className="command-palette__input-wrap">
+                        <input
+                            ref={inputRef}
+                            className="command-palette__input"
+                            placeholder={placeholder}
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
+                            onKeyDown={handleInputKeyDown}
+                            aria-label={placeholder}
+                        />
+                        <div className="command-palette__shortcut">
+                            {shortcut}
+                        </div>
+                    </div>
+                    <CommandPaletteList
+                        listRef={listRef}
+                        itemRefs={itemRefs}
+                        grouped={grouped}
+                        visualOrder={visualOrder}
+                        activeIndex={activeIndex}
+                        query={query}
+                        emptyStateMessage={emptyStateMessage}
+                        showRecentCommands={showRecentCommands}
+                        recentCommandIds={recentCommandIds}
+                        onActiveIndexChange={setActiveIndex}
+                        onSelectItem={selectCommand}
+                    />
+                </div>
+            </div>
+        </Portal>
+    )
 }
 
 export default CommandPalette

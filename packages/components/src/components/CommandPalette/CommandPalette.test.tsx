@@ -82,6 +82,18 @@ describe('CommandPalette', () => {
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })
 
+    it('ignores ArrowDown/ArrowUp cleanly when no commands match', () => {
+        render(<CommandPalette commands={commands} defaultOpen />)
+        const input = screen.getByPlaceholderText('Search commands...')
+        fireEvent.change(input, { target: { value: 'zzzz-no-match' } })
+        fireEvent.keyDown(input, { key: 'ArrowDown' })
+        fireEvent.keyDown(input, { key: 'ArrowUp' })
+
+        fireEvent.change(input, { target: { value: '' } })
+        fireEvent.keyDown(input, { key: 'Enter' })
+        expect(commands[0].onSelect).toHaveBeenCalledTimes(1)
+    })
+
     it('has no accessibility violations when open', async () => {
         const { container } = render(
             <CommandPalette commands={commands} defaultOpen />

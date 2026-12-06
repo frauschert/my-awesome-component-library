@@ -1,5 +1,13 @@
 import React, { useRef, useCallback, useEffect, useState } from 'react'
+import { defaultSanitizeHtml } from './sanitizeHtml'
+import {
+    DEFAULT_TOOLBAR_ITEMS,
+    RichTextToolbar,
+    ToolbarItem,
+} from './RichTextToolbar'
 import './RichTextEditor.scss'
+
+export type { ToolbarItem } from './RichTextToolbar'
 
 export type RichTextEditorProps = {
     value?: string
@@ -20,97 +28,27 @@ export type RichTextEditorProps = {
     sanitize?: (html: string) => string
 }
 
-const DISALLOWED_TAGS = new Set([
-    'SCRIPT',
-    'IFRAME',
-    'OBJECT',
-    'EMBED',
-    'STYLE',
-    'LINK',
-    'META',
-    'BASE',
-    'FORM',
-])
-
-const UNSAFE_URL_PATTERN = /^\s*(javascript|vbscript|data:text\/html):/i
-
-function defaultSanitizeHtml(html: string): string {
-    if (!html || typeof DOMParser === 'undefined') {
-        return html
-    }
-
-    const doc = new DOMParser().parseFromString(html, 'text/html')
-
-    const walk = (node: Element) => {
-        const children = Array.from(node.children)
-        for (const child of children) {
-            if (DISALLOWED_TAGS.has(child.tagName.toUpperCase())) {
-                child.remove()
-                continue
-            }
-
-            for (const attr of Array.from(child.attributes)) {
-                const name = attr.name.toLowerCase()
-                if (name.startsWith('on')) {
-                    child.removeAttribute(attr.name)
-                } else if (
-                    (name === 'href' ||
-                        name === 'src' ||
-                        name === 'xlink:href') &&
-                    UNSAFE_URL_PATTERN.test(attr.value)
-                ) {
-                    child.removeAttribute(attr.name)
-                }
-            }
-
-            walk(child)
-        }
-    }
-
-    walk(doc.body)
-    return doc.body.innerHTML
+const TOOLBAR_COMMANDS: Record<
+    Exclude<ToolbarItem, 'link' | 'image' | 'clear'>,
+    readonly [string, string?]
+> = {
+    bold: ['bold'],
+    italic: ['italic'],
+    underline: ['underline'],
+    strikethrough: ['strikeThrough'],
+    h1: ['formatBlock', '<h1>'],
+    h2: ['formatBlock', '<h2>'],
+    h3: ['formatBlock', '<h3>'],
+    paragraph: ['formatBlock', '<p>'],
+    orderedList: ['insertOrderedList'],
+    unorderedList: ['insertUnorderedList'],
+    blockquote: ['formatBlock', '<blockquote>'],
+    code: ['formatBlock', '<pre>'],
+    codeBlock: ['formatBlock', '<pre>'],
+    horizontalRule: ['insertHorizontalRule'],
+    undo: ['undo'],
+    redo: ['redo'],
 }
-
-export type ToolbarItem =
-    | 'bold'
-    | 'italic'
-    | 'underline'
-    | 'strikethrough'
-    | 'h1'
-    | 'h2'
-    | 'h3'
-    | 'paragraph'
-    | 'orderedList'
-    | 'unorderedList'
-    | 'blockquote'
-    | 'link'
-    | 'image'
-    | 'code'
-    | 'codeBlock'
-    | 'horizontalRule'
-    | 'undo'
-    | 'redo'
-    | 'clear'
-
-const defaultToolbarItems: ToolbarItem[] = [
-    'bold',
-    'italic',
-    'underline',
-    'strikethrough',
-    'h1',
-    'h2',
-    'h3',
-    'paragraph',
-    'orderedList',
-    'unorderedList',
-    'blockquote',
-    'link',
-    'code',
-    'horizontalRule',
-    'undo',
-    'redo',
-    'clear',
-]
 
 const RichTextEditor: React.FC<RichTextEditorProps> = ({
     value,
@@ -123,7 +61,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     minHeight = '200px',
     maxHeight,
     showToolbar = true,
-    toolbarItems = defaultToolbarItems,
+    toolbarItems = DEFAULT_TOOLBAR_ITEMS,
     className = '',
     id,
     ariaLabel = 'Rich text editor',
@@ -169,10 +107,10 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     }, [])
 
     const execCommand = useCallback(
-        (command: string, value?: string) => {
+        (command: string, commandValue?: string) => {
             if (disabled || readOnly) return
 
-            document.execCommand(command, false, value)
+            document.execCommand(command, false, commandValue)
             editorRef.current?.focus()
             handleInput()
         },
@@ -181,129 +119,29 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
 
     const handleToolbarAction = useCallback(
         (item: ToolbarItem) => {
-            switch (item) {
-                case 'bold':
-                    execCommand('bold')
-                    break
-                case 'italic':
-                    execCommand('italic')
-                    break
-                case 'underline':
-                    execCommand('underline')
-                    break
-                case 'strikethrough':
-                    execCommand('strikeThrough')
-                    break
-                case 'h1':
-                    execCommand('formatBlock', '<h1>')
-                    break
-                case 'h2':
-                    execCommand('formatBlock', '<h2>')
-                    break
-                case 'h3':
-                    execCommand('formatBlock', '<h3>')
-                    break
-                case 'paragraph':
-                    execCommand('formatBlock', '<p>')
-                    break
-                case 'orderedList':
-                    execCommand('insertOrderedList')
-                    break
-                case 'unorderedList':
-                    execCommand('insertUnorderedList')
-                    break
-                case 'blockquote':
-                    execCommand('formatBlock', '<blockquote>')
-                    break
-                case 'link': {
-                    const url = window.prompt('Enter URL:')
-                    if (url) {
-                        execCommand('createLink', url)
-                    }
-                    break
-                }
-                case 'image': {
-                    const imageUrl = window.prompt('Enter image URL:')
-                    if (imageUrl) {
-                        execCommand('insertImage', imageUrl)
-                    }
-                    break
-                }
-                case 'code':
-                    execCommand('formatBlock', '<pre>')
-                    break
-                case 'codeBlock':
-                    execCommand('formatBlock', '<pre>')
-                    break
-                case 'horizontalRule':
-                    execCommand('insertHorizontalRule')
-                    break
-                case 'undo':
-                    execCommand('undo')
-                    break
-                case 'redo':
-                    execCommand('redo')
-                    break
-                case 'clear':
-                    if (editorRef.current) {
-                        editorRef.current.innerHTML = ''
-                        handleInput()
-                    }
-                    break
+            if (item === 'link') {
+                const url = window.prompt('Enter URL:')
+                if (url) execCommand('createLink', url)
+                return
             }
+            if (item === 'image') {
+                const imageUrl = window.prompt('Enter image URL:')
+                if (imageUrl) execCommand('insertImage', imageUrl)
+                return
+            }
+            if (item === 'clear') {
+                if (editorRef.current) {
+                    editorRef.current.innerHTML = ''
+                    handleInput()
+                }
+                return
+            }
+
+            const [command, commandValue] = TOOLBAR_COMMANDS[item]
+            execCommand(command, commandValue)
         },
         [execCommand, handleInput]
     )
-
-    const getToolbarIcon = (item: ToolbarItem): string => {
-        const icons: Record<ToolbarItem, string> = {
-            bold: '𝐁',
-            italic: '𝐼',
-            underline: 'U̲',
-            strikethrough: 'S̶',
-            h1: 'H1',
-            h2: 'H2',
-            h3: 'H3',
-            paragraph: '¶',
-            orderedList: '1.',
-            unorderedList: '•',
-            blockquote: '❝',
-            link: '🔗',
-            image: '🖼',
-            code: '</>',
-            codeBlock: '{}',
-            horizontalRule: '─',
-            undo: '↶',
-            redo: '↷',
-            clear: '✕',
-        }
-        return icons[item]
-    }
-
-    const getToolbarLabel = (item: ToolbarItem): string => {
-        const labels: Record<ToolbarItem, string> = {
-            bold: 'Bold',
-            italic: 'Italic',
-            underline: 'Underline',
-            strikethrough: 'Strikethrough',
-            h1: 'Heading 1',
-            h2: 'Heading 2',
-            h3: 'Heading 3',
-            paragraph: 'Paragraph',
-            orderedList: 'Ordered List',
-            unorderedList: 'Unordered List',
-            blockquote: 'Quote',
-            link: 'Insert Link',
-            image: 'Insert Image',
-            code: 'Code',
-            codeBlock: 'Code Block',
-            horizontalRule: 'Horizontal Rule',
-            undo: 'Undo',
-            redo: 'Redo',
-            clear: 'Clear Formatting',
-        }
-        return labels[item]
-    }
 
     const editorClasses = [
         'rich-text-editor',
@@ -327,25 +165,11 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     return (
         <div className={editorClasses}>
             {showToolbar && !readOnly && (
-                <div
-                    className="rich-text-editor__toolbar"
-                    role="toolbar"
-                    aria-label="Text formatting"
-                >
-                    {toolbarItems.map((item, index) => (
-                        <button
-                            key={`${item}-${index}`}
-                            type="button"
-                            className="rich-text-editor__toolbar-button"
-                            onClick={() => handleToolbarAction(item)}
-                            disabled={disabled}
-                            title={getToolbarLabel(item)}
-                            aria-label={getToolbarLabel(item)}
-                        >
-                            {getToolbarIcon(item)}
-                        </button>
-                    ))}
-                </div>
+                <RichTextToolbar
+                    items={toolbarItems}
+                    disabled={disabled}
+                    onAction={handleToolbarAction}
+                />
             )}
             <div
                 ref={editorRef}

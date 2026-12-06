@@ -1,6 +1,9 @@
 import React from 'react'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import RichTextEditor from './RichTextEditor'
+
+expect.extend(toHaveNoViolations)
 
 // Mock document.execCommand
 document.execCommand = jest.fn()
@@ -382,6 +385,11 @@ describe('RichTextEditor', () => {
             expect(screen.getByLabelText('Bold')).toBeInTheDocument()
             expect(screen.getByLabelText('Italic')).toBeInTheDocument()
             expect(screen.getByLabelText('Insert Link')).toBeInTheDocument()
+        })
+
+        it('has no accessibility violations', async () => {
+            const { container } = render(<RichTextEditor />)
+            expect(await axe(container)).toHaveNoViolations()
         })
     })
 
