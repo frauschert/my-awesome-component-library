@@ -1,40 +1,14 @@
 import React, { useRef, useState, useEffect } from 'react'
+import { SelectDropdown } from './SelectDropdown'
+import type {
+    SelectOption,
+    SelectProps,
+    SelectSize,
+    SelectVariant,
+} from './types'
 import './select.scss'
-import Portal from '../Portal'
 
-export type SelectOption = {
-    value: string
-    label: string
-    disabled?: boolean
-    group?: string
-}
-
-export type SelectSize = 'sm' | 'md' | 'lg'
-export type SelectVariant = 'default' | 'filled' | 'outlined'
-
-export interface SelectProps {
-    options: SelectOption[]
-    value?: string | string[]
-    defaultValue?: string | string[]
-    onChange?: (value: string | string[]) => void
-    placeholder?: string
-    disabled?: boolean
-    multiple?: boolean
-    searchable?: boolean
-    clearable?: boolean
-    size?: SelectSize
-    variant?: SelectVariant
-    error?: boolean
-    helperText?: string
-    label?: string
-    required?: boolean
-    maxHeight?: number
-    renderOption?: (option: SelectOption) => React.ReactNode
-    renderValue?: (value: string | string[]) => React.ReactNode
-    className?: string
-    id?: string
-    name?: string
-}
+export type { SelectOption, SelectProps, SelectSize, SelectVariant }
 
 const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
     (
@@ -82,14 +56,12 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
         const isControlled = controlledValue !== undefined
         const currentValue = isControlled ? controlledValue : internalValue
 
-        // Filter options based on search term
         const filteredOptions = searchTerm
             ? options.filter((option) =>
                   option.label.toLowerCase().includes(searchTerm.toLowerCase())
               )
             : options
 
-        // Group options if they have group property
         const groupedOptions = filteredOptions.reduce((acc, option) => {
             const group = option.group || '__default__'
             if (!acc[group]) acc[group] = []
@@ -99,12 +71,6 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
 
         const hasGroups = Object.keys(groupedOptions).length > 1
 
-        // Get selected option(s)
-        const selectedOptions = Array.isArray(currentValue)
-            ? options.filter((opt) => currentValue.includes(opt.value))
-            : options.find((opt) => opt.value === currentValue)
-
-        // Handle value change
         const handleSelect = (optionValue: string) => {
             let newValue: string | string[]
 
@@ -127,7 +93,6 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
             setSearchTerm('')
         }
 
-        // Clear selection
         const handleClear = (e: React.MouseEvent) => {
             e.stopPropagation()
             const newValue = multiple ? [] : ''
@@ -137,13 +102,11 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
             onChange?.(newValue)
         }
 
-        // Toggle dropdown
         const toggleDropdown = () => {
             if (disabled) return
             setIsOpen((prev) => !prev)
         }
 
-        // Calculate dropdown position
         const updateDropdownPosition = () => {
             if (containerRef.current) {
                 const rect = containerRef.current.getBoundingClientRect()
@@ -155,7 +118,6 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
             }
         }
 
-        // Update position when opened
         useEffect(() => {
             if (isOpen) {
                 updateDropdownPosition()
@@ -168,7 +130,6 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
             }
         }, [isOpen, searchable])
 
-        // Handle click outside
         useEffect(() => {
             const handleClickOutside = (event: MouseEvent) => {
                 if (
@@ -187,7 +148,6 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
                 document.removeEventListener('mousedown', handleClickOutside)
         }, [isOpen])
 
-        // Keyboard navigation
         const handleKeyDown = (e: React.KeyboardEvent) => {
             if (disabled) return
 
@@ -230,7 +190,13 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
             }
         }
 
-        // Render display value
+        const handleSearchKeyDown = (e: React.KeyboardEvent) => {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault()
+                handleKeyDown(e)
+            }
+        }
+
         const renderDisplayValue = () => {
             if (renderValue) {
                 return renderValue(currentValue)
@@ -314,209 +280,24 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
                     </button>
 
                     {isOpen && (
-                        <Portal>
-                            <div
-                                ref={dropdownRef}
-                                className="select__dropdown"
-                                style={{
-                                    position: 'absolute',
-                                    top: `${dropdownPosition.top}px`,
-                                    left: `${dropdownPosition.left}px`,
-                                    width: `${dropdownPosition.width}px`,
-                                    maxHeight: `${maxHeight}px`,
-                                }}
-                                role="listbox"
-                                aria-multiselectable={multiple}
-                            >
-                                {searchable && (
-                                    <div className="select__search">
-                                        <input
-                                            ref={searchInputRef}
-                                            type="text"
-                                            className="select__search-input"
-                                            placeholder="Search..."
-                                            value={searchTerm}
-                                            onChange={(e) =>
-                                                setSearchTerm(e.target.value)
-                                            }
-                                            onKeyDown={(e) => {
-                                                if (
-                                                    e.key === 'ArrowDown' ||
-                                                    e.key === 'ArrowUp'
-                                                ) {
-                                                    e.preventDefault()
-                                                    handleKeyDown(e)
-                                                }
-                                            }}
-                                        />
-                                    </div>
-                                )}
-
-                                <div className="select__options">
-                                    {filteredOptions.length === 0 ? (
-                                        <div className="select__empty">
-                                            No options found
-                                        </div>
-                                    ) : hasGroups ? (
-                                        Object.entries(groupedOptions).map(
-                                            ([group, groupOptions]) => (
-                                                <div
-                                                    key={group}
-                                                    className="select__group"
-                                                >
-                                                    {group !==
-                                                        '__default__' && (
-                                                        <div className="select__group-label">
-                                                            {group}
-                                                        </div>
-                                                    )}
-                                                    {groupOptions.map(
-                                                        (option, index) => {
-                                                            const isSelected =
-                                                                Array.isArray(
-                                                                    currentValue
-                                                                )
-                                                                    ? currentValue.includes(
-                                                                          option.value
-                                                                      )
-                                                                    : currentValue ===
-                                                                      option.value
-                                                            const globalIndex =
-                                                                filteredOptions.indexOf(
-                                                                    option
-                                                                )
-
-                                                            return (
-                                                                <div
-                                                                    key={
-                                                                        option.value
-                                                                    }
-                                                                    className={`select__option ${
-                                                                        isSelected
-                                                                            ? 'select__option--selected'
-                                                                            : ''
-                                                                    } ${
-                                                                        option.disabled
-                                                                            ? 'select__option--disabled'
-                                                                            : ''
-                                                                    } ${
-                                                                        highlightedIndex ===
-                                                                        globalIndex
-                                                                            ? 'select__option--highlighted'
-                                                                            : ''
-                                                                    }`}
-                                                                    onClick={() => {
-                                                                        if (
-                                                                            !option.disabled
-                                                                        ) {
-                                                                            handleSelect(
-                                                                                option.value
-                                                                            )
-                                                                        }
-                                                                    }}
-                                                                    role="option"
-                                                                    aria-selected={
-                                                                        isSelected
-                                                                    }
-                                                                    aria-disabled={
-                                                                        option.disabled
-                                                                    }
-                                                                >
-                                                                    {multiple && (
-                                                                        <span
-                                                                            className={`select__checkbox ${
-                                                                                isSelected
-                                                                                    ? 'select__checkbox--checked'
-                                                                                    : ''
-                                                                            }`}
-                                                                        >
-                                                                            {isSelected &&
-                                                                                '✓'}
-                                                                        </span>
-                                                                    )}
-                                                                    {renderOption ? (
-                                                                        renderOption(
-                                                                            option
-                                                                        )
-                                                                    ) : (
-                                                                        <span>
-                                                                            {
-                                                                                option.label
-                                                                            }
-                                                                        </span>
-                                                                    )}
-                                                                </div>
-                                                            )
-                                                        }
-                                                    )}
-                                                </div>
-                                            )
-                                        )
-                                    ) : (
-                                        filteredOptions.map((option, index) => {
-                                            const isSelected = Array.isArray(
-                                                currentValue
-                                            )
-                                                ? currentValue.includes(
-                                                      option.value
-                                                  )
-                                                : currentValue === option.value
-
-                                            return (
-                                                <div
-                                                    key={option.value}
-                                                    className={`select__option ${
-                                                        isSelected
-                                                            ? 'select__option--selected'
-                                                            : ''
-                                                    } ${
-                                                        option.disabled
-                                                            ? 'select__option--disabled'
-                                                            : ''
-                                                    } ${
-                                                        highlightedIndex ===
-                                                        index
-                                                            ? 'select__option--highlighted'
-                                                            : ''
-                                                    }`}
-                                                    onClick={() => {
-                                                        if (!option.disabled) {
-                                                            handleSelect(
-                                                                option.value
-                                                            )
-                                                        }
-                                                    }}
-                                                    role="option"
-                                                    aria-selected={isSelected}
-                                                    aria-disabled={
-                                                        option.disabled
-                                                    }
-                                                >
-                                                    {multiple && (
-                                                        <span
-                                                            className={`select__checkbox ${
-                                                                isSelected
-                                                                    ? 'select__checkbox--checked'
-                                                                    : ''
-                                                            }`}
-                                                        >
-                                                            {isSelected && '✓'}
-                                                        </span>
-                                                    )}
-                                                    {renderOption ? (
-                                                        renderOption(option)
-                                                    ) : (
-                                                        <span>
-                                                            {option.label}
-                                                        </span>
-                                                    )}
-                                                </div>
-                                            )
-                                        })
-                                    )}
-                                </div>
-                            </div>
-                        </Portal>
+                        <SelectDropdown
+                            dropdownRef={dropdownRef}
+                            searchInputRef={searchInputRef}
+                            dropdownPosition={dropdownPosition}
+                            maxHeight={maxHeight}
+                            multiple={multiple}
+                            searchable={searchable}
+                            searchTerm={searchTerm}
+                            onSearchChange={setSearchTerm}
+                            onSearchKeyDown={handleSearchKeyDown}
+                            filteredOptions={filteredOptions}
+                            groupedOptions={groupedOptions}
+                            hasGroups={hasGroups}
+                            currentValue={currentValue}
+                            highlightedIndex={highlightedIndex}
+                            renderOption={renderOption}
+                            onSelect={handleSelect}
+                        />
                     )}
                 </div>
                 {helperText && (

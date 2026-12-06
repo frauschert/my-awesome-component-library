@@ -4,4 +4,4 @@ export type {
     SelectOption,
     SelectSize,
     SelectVariant,
-} from './Select'
+} from './types'
