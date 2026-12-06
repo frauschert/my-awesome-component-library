@@ -3,4 +3,5 @@ export type {
     DataGridProps,
     DataGridColumn,
     DataGridColumnPinning,
-} from './DataGrid'
+    DataGridSortBy,
+} from './types'
