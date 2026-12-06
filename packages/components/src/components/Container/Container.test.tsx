@@ -1,7 +1,10 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import Container from '../Container'
+
+expect.extend(toHaveNoViolations)
 
 describe('Container', () => {
     it('renders children', () => {
@@ -98,5 +101,10 @@ describe('Container', () => {
         )
         const containerElement = container.firstChild as HTMLElement
         expect(containerElement.style.backgroundColor).toBe('red')
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(<Container>Content</Container>)
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

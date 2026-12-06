@@ -1,6 +1,9 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import { Skeleton, SkeletonLine, SkeletonImage } from './Skeleton'
+
+expect.extend(toHaveNoViolations)
 
 describe('Skeleton', () => {
     describe('basic rendering', () => {
@@ -406,5 +409,10 @@ describe('edge cases', () => {
         expect(screen.getByTestId('first')).toHaveStyle({ width: '100px' })
         expect(screen.getByTestId('second')).toHaveStyle({ width: '200px' })
         expect(screen.getByTestId('third')).toHaveStyle({ width: '300px' })
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(<Skeleton width={100} height={20} />)
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

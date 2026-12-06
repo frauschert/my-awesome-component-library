@@ -1,8 +1,11 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import Avatar from './Avatar'
 import AvatarGroup from './AvatarGroup'
+
+expect.extend(toHaveNoViolations)
 
 describe('Avatar', () => {
     describe('Image rendering', () => {
@@ -260,5 +263,10 @@ describe('AvatarGroup', () => {
         const group = container.querySelector('.avatar-group')
         expect(group).toBeInTheDocument()
         expect(group).toHaveClass('avatar-group')
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(<Avatar name="Jane Doe" />)
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

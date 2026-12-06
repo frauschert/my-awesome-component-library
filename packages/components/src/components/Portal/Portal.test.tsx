@@ -1,6 +1,9 @@
 import React from 'react'
 import { render } from '@testing-library/react'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import Portal from './Portal'
+
+expect.extend(toHaveNoViolations)
 
 const wrapperId = 'test-wrapper'
 
@@ -42,4 +45,14 @@ test('should render the children inside the portal with the provided wrapper div
 
     const portalContainer = document.querySelector(`#${wrapperId} > p`)
     expect(portalContainer?.textContent).toEqual(testText)
+})
+
+test('has no accessibility violations', async () => {
+    render(
+        <Portal wrapperId={wrapperId}>
+            <p>Portaled content</p>
+        </Portal>
+    )
+    const portalRoot = document.getElementById(wrapperId)!
+    expect(await axe(portalRoot)).toHaveNoViolations()
 })

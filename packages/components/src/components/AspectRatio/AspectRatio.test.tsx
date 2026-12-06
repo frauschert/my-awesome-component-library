@@ -1,6 +1,9 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import AspectRatio from './AspectRatio'
+
+expect.extend(toHaveNoViolations)
 
 describe('AspectRatio', () => {
     it('renders children', () => {
@@ -71,5 +74,14 @@ describe('AspectRatio', () => {
         const el = screen.getByTestId('aspect')
         expect(el).toHaveAttribute('role', 'img')
         expect(el).toHaveAttribute('aria-label', 'photo')
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <AspectRatio ratio={16 / 9}>
+                <img src="https://example.com/img.png" alt="Preview" />
+            </AspectRatio>
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

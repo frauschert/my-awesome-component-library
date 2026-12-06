@@ -1,7 +1,10 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import Badge from './Badge'
+
+expect.extend(toHaveNoViolations)
 
 describe('Badge', () => {
     it('renders children content', () => {
@@ -65,5 +68,12 @@ describe('Badge', () => {
     it('applies custom className', () => {
         const { container } = render(<Badge className="custom">1</Badge>)
         expect(container.firstChild).toHaveClass('custom')
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <Badge aria-label="5 notifications">5</Badge>
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

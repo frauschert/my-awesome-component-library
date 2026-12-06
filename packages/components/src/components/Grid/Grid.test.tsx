@@ -1,7 +1,10 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import Grid, { GridItem } from '../Grid'
+
+expect.extend(toHaveNoViolations)
 
 describe('Grid', () => {
     it('renders children', () => {
@@ -150,5 +153,15 @@ describe('GridItem', () => {
     it('renders as custom element', () => {
         const { container } = render(<GridItem as="article">Content</GridItem>)
         expect(container.firstChild?.nodeName).toBe('ARTICLE')
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <Grid>
+                <GridItem>Cell 1</GridItem>
+                <GridItem>Cell 2</GridItem>
+            </Grid>
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

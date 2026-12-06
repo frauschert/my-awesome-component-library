@@ -1,7 +1,10 @@
 import React from 'react'
 import { render, screen, fireEvent, act } from '@testing-library/react'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import ScrollArea from './ScrollArea'
 import type { ScrollAreaRef } from './ScrollArea'
+
+expect.extend(toHaveNoViolations)
 
 describe('ScrollArea', () => {
     it('renders children correctly', () => {
@@ -398,5 +401,14 @@ describe('ScrollArea', () => {
                 )
             }
         )
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <ScrollArea height={200}>
+                <div>Scrollable content</div>
+            </ScrollArea>
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

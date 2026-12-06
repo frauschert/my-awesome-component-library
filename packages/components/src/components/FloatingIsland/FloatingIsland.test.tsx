@@ -1,6 +1,9 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import FloatingIsland from './FloatingIsland'
+
+expect.extend(toHaveNoViolations)
 
 describe('FloatingIsland', () => {
     // Basic rendering
@@ -291,5 +294,14 @@ describe('FloatingIsland', () => {
             'aria-label',
             'Test island'
         )
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <FloatingIsland>
+                <button type="button">Action</button>
+            </FloatingIsland>
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

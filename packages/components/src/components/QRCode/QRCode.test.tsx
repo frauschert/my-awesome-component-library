@@ -1,6 +1,9 @@
 import React from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import QRCode from './QRCode'
+
+expect.extend(toHaveNoViolations)
 
 // Mock the qrcode library to avoid canvas rendering issues in Jest
 jest.mock('qrcode')
@@ -230,5 +233,15 @@ describe('QRCode', () => {
             const svg = container.querySelector('svg')
             expect(svg).toBeInTheDocument()
         })
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <QRCode value="https://example.com" renderAs="svg" />
+        )
+        await waitFor(() => {
+            expect(container.querySelector('svg')).toBeInTheDocument()
+        })
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

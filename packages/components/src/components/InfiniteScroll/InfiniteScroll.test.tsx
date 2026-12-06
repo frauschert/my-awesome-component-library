@@ -1,6 +1,9 @@
 import React from 'react'
 import { render, screen, waitFor, act } from '@testing-library/react'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import InfiniteScroll from './InfiniteScroll'
+
+expect.extend(toHaveNoViolations)
 
 // Mock IntersectionObserver
 const mockIntersectionObserver = jest.fn()
@@ -369,5 +372,14 @@ describe('InfiniteScroll', () => {
 
         const sentinel = container.querySelector('.infinite-scroll__sentinel')
         expect(sentinel).toHaveAttribute('aria-hidden', 'true')
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <InfiniteScroll onLoadMore={jest.fn()} hasMore={false}>
+                <div>Content</div>
+            </InfiniteScroll>
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

@@ -1,6 +1,9 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import LaserSpinner from './LaserSpinner'
+
+expect.extend(toHaveNoViolations)
 
 describe('LaserSpinner', () => {
     it('renders without crashing', () => {
@@ -187,5 +190,10 @@ describe('LaserSpinner', () => {
             '.laser-spinner__spark-container'
         )
         expect(sparkContainers).toHaveLength(16)
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(<LaserSpinner />)
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

@@ -1,7 +1,10 @@
 import React, { createRef } from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import Box from './Box'
+
+expect.extend(toHaveNoViolations)
 
 describe('Box', () => {
     it('renders as a div by default', () => {
@@ -52,5 +55,14 @@ describe('Box', () => {
         )
         fireEvent.click(screen.getByText('Click me'))
         expect(handleClick).toHaveBeenCalled()
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <Box as="section" aria-label="Content">
+                Hello
+            </Box>
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

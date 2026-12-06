@@ -2,7 +2,10 @@ import React from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import '@testing-library/jest-dom'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import Typography from './Typography'
+
+expect.extend(toHaveNoViolations)
 
 describe('Typography', () => {
     it('renders children correctly', () => {
@@ -203,5 +206,12 @@ describe('Typography', () => {
         expect(element).toHaveClass('typography--weight-bold')
         expect(element).toHaveClass('typography--gutter-bottom')
         expect(element).toHaveClass('custom')
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <Typography variant="h2">Heading</Typography>
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

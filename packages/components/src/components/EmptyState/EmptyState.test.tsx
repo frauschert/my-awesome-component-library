@@ -1,6 +1,9 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import EmptyState from './EmptyState'
+
+expect.extend(toHaveNoViolations)
 
 describe('EmptyState', () => {
     it('renders the title', () => {
@@ -62,5 +65,15 @@ describe('EmptyState', () => {
         )
         const el = screen.getByTestId('es')
         expect(el).toHaveClass('my-class')
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <EmptyState
+                title="No results found"
+                description="Try another query."
+            />
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

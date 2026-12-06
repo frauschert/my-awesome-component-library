@@ -1,7 +1,10 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import { Resizable } from './Resizable'
+
+expect.extend(toHaveNoViolations)
 
 // JSDOM doesn't support PointerEvent, polyfill so fireEvent.pointerDown/Move
 // carry clientX/clientY properly.
@@ -518,5 +521,14 @@ describe('Resizable', () => {
             // Should snap to nearest 10
             expect(wrapper.style.width).toBe('220px')
         })
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <Resizable defaultWidth={200} defaultHeight={100}>
+                <div>Panel</div>
+            </Resizable>
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

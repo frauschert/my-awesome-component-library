@@ -1,6 +1,9 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import { Divider } from './Divider'
+
+expect.extend(toHaveNoViolations)
 
 describe('Divider', () => {
     it('renders without crashing', () => {
@@ -147,5 +150,10 @@ describe('Divider', () => {
         render(<Divider label="Section Divider" />)
         const separator = screen.getByRole('separator')
         expect(separator).toHaveAttribute('aria-label', 'Section Divider')
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(<Divider label="Section Divider" />)
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

@@ -1,6 +1,9 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import ErrorBoundary from './ErrorBoundary'
+
+expect.extend(toHaveNoViolations)
 
 // Use a module-level flag so we can stop throwing before the reset re-render
 let shouldThrow = false
@@ -110,5 +113,14 @@ describe('ErrorBoundary', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
         expect(onReset).toHaveBeenCalled()
         expect(screen.getByText('Normal content')).toBeInTheDocument()
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <ErrorBoundary>
+                <div>Healthy content</div>
+            </ErrorBoundary>
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

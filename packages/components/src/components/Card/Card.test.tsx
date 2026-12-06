@@ -1,7 +1,10 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import Card from './Card'
+
+expect.extend(toHaveNoViolations)
 
 describe('Card', () => {
     it('renders children content', () => {
@@ -79,5 +82,10 @@ describe('Card', () => {
     it('applies clickable class when clickable prop is true', () => {
         const { container } = render(<Card clickable>Content</Card>)
         expect(container.firstChild).toHaveClass('card--clickable')
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(<Card>Card content</Card>)
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

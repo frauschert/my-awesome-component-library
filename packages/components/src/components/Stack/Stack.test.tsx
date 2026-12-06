@@ -1,7 +1,10 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import Stack from '../Stack'
+
+expect.extend(toHaveNoViolations)
 
 describe('Stack', () => {
     it('renders children', () => {
@@ -99,5 +102,15 @@ describe('Stack', () => {
         )
         const dividers = container.querySelectorAll('.stack__divider')
         expect(dividers).toHaveLength(0)
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <Stack>
+                <div>Item 1</div>
+                <div>Item 2</div>
+            </Stack>
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })
