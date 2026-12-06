@@ -1,9 +1,9 @@
 import React, { CSSProperties } from 'react'
 import {
     useResize,
-    ResizeOptions,
-    ResizeDirection,
-} from '../../utility/hooks/useResize'
+    type ResizeOptions,
+    type ResizeDirection,
+} from '@frauschert/react-hooks'
 import { classNames } from '../../utility/classnames'
 import './Resizable.scss'
 

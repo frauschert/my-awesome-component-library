@@ -1,6 +1,6 @@
 import React, { useCallback, useRef } from 'react'
 import { classNames } from '../../utility/classnames'
-import useControllableState from '../../utility/hooks/useControllableState'
+import { useControllableState } from '@frauschert/react-hooks'
 import './tabs.scss'
 
 export type TabVariant = 'default' | 'card' | 'line'

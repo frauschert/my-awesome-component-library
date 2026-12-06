@@ -1,5 +1,5 @@
 import React, { forwardRef, useId, useRef } from 'react'
-import useControllableState from '../../utility/hooks/useControllableState'
+import { useControllableState } from '@frauschert/react-hooks'
 import './SegmentedControl.scss'
 import { classNames } from '../../utility/classnames'
 

@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react'
 import { classNames } from '../../utility/classnames'
-import useDebounceEffect from '../../utility/hooks/useDebounceEffect'
+import { useDebounceEffect } from '@frauschert/react-hooks'
 import './range-input.scss'
 
 export type RangeInputProps = {

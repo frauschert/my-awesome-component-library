@@ -6,7 +6,7 @@ import React, {
     ReactNode,
 } from 'react'
 import { classNames } from '../../utility/classnames'
-import useIntersectionObserver from '../../utility/hooks/useIntersectionObserver'
+import { useIntersectionObserver } from '@frauschert/react-hooks'
 import './InfiniteScroll.scss'
 
 export type InfiniteScrollDirection = 'down' | 'up'

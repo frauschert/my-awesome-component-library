@@ -1,5 +1,5 @@
 import React from 'react'
-import useClickOutside from '../hooks/useClickOutside'
+import { useOnClickOutside as useClickOutside } from '@frauschert/react-hooks'
 
 export interface WithClickOutsideOptions {
     onOutsideClick?: (e: MouseEvent | TouchEvent) => void

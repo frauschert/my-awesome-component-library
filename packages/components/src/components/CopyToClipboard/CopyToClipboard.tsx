@@ -1,5 +1,5 @@
 import React, { forwardRef, useEffect, useRef } from 'react'
-import useCopyToClipboard from '../../utility/hooks/useCopyToClipboard'
+import { useCopyToClipboard } from '@frauschert/react-hooks'
 import { classNames } from '../../utility/classnames'
 import './CopyToClipboard.scss'
 

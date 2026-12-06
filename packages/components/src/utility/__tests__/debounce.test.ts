@@ -1,4 +1,4 @@
-import debounce from '../debounce'
+import { debounce } from '@frauschert/react-hooks'
 
 jest.useFakeTimers()
 
