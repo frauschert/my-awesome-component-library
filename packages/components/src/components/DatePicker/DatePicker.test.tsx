@@ -1,6 +1,7 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { axe } from 'jest-axe'
 import { DatePicker } from './DatePicker'
 
 describe('DatePicker', () => {
@@ -220,5 +221,12 @@ describe('DatePicker', () => {
         expect(
             screen.queryByRole('button', { name: 'Previous month' })
         ).not.toBeInTheDocument()
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <DatePicker label="Birth date" placeholder="Select date" />
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

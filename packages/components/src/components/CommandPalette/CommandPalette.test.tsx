@@ -1,6 +1,7 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 // userEvent not required currently
+import { axe } from 'jest-axe'
 import CommandPalette from './CommandPalette'
 
 describe('CommandPalette', () => {
@@ -79,5 +80,12 @@ describe('CommandPalette', () => {
         render(<CommandPalette commands={commands} />)
         fireEvent.keyDown(window, { key: 'k' })
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    it('has no accessibility violations when open', async () => {
+        const { container } = render(
+            <CommandPalette commands={commands} defaultOpen />
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

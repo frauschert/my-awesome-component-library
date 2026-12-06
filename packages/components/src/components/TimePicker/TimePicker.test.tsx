@@ -1,6 +1,7 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { axe } from 'jest-axe'
 import TimePicker from './TimePicker'
 
 describe('TimePicker', () => {
@@ -186,5 +187,12 @@ describe('TimePicker', () => {
         const ref = React.createRef<HTMLDivElement>()
         render(<TimePicker ref={ref} />)
         expect(ref.current).toBeInstanceOf(HTMLDivElement)
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <TimePicker label="Meeting time" placeholder="Select time" />
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

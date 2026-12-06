@@ -1,6 +1,7 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { axe } from 'jest-axe'
 import DateRangePicker from './DateRangePicker'
 
 describe('DateRangePicker', () => {
@@ -237,5 +238,12 @@ describe('DateRangePicker', () => {
         expect(
             screen.getByDisplayValue('06/10/2025 – 06/20/2025')
         ).toBeInTheDocument()
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <DateRangePicker label="Trip dates" placeholder="Select range" />
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })
