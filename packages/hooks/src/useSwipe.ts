@@ -111,7 +111,7 @@ interface SwipeState {
  * ```
  */
 const useSwipe = <T extends HTMLElement = HTMLElement>(
-    target: React.RefObject<T> | null,
+    target: React.RefObject<T | null> | null,
     options: UseSwipeOptions = {}
 ): UseSwipeReturn => {
     const {

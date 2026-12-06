@@ -47,7 +47,7 @@ function getRect(element: HTMLElement): Rect {
  * return <div ref={ref}>top: {rect?.top}</div>
  */
 export default function useRect<T extends HTMLElement>(
-    ref: RefObject<T>,
+    ref: RefObject<T | null>,
     options: UseRectOptions = {}
 ): Rect | null {
     const { observeScroll = true, observeResize = true } = options

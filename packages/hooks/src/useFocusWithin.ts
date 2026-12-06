@@ -20,7 +20,7 @@ import { RefObject, useEffect, useState } from 'react'
  * )
  */
 export default function useFocusWithin<T extends HTMLElement = HTMLElement>(
-    ref: RefObject<T>
+    ref: RefObject<T | null>
 ): boolean {
     const [isFocusWithin, setIsFocusWithin] = useState(false)
 

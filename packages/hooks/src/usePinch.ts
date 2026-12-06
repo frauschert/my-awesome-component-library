@@ -118,7 +118,7 @@ const getCenter = (touch1: Touch, touch2: Touch): { x: number; y: number } => {
  * ```
  */
 const usePinch = <T extends HTMLElement = HTMLElement>(
-    target: React.RefObject<T> | null,
+    target: React.RefObject<T | null> | null,
     options: UsePinchOptions = {}
 ): UsePinchReturn => {
     const {

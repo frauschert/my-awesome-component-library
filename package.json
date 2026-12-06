@@ -13,6 +13,7 @@
         "test": "yarn workspaces run test",
         "coverage": "yarn workspaces run coverage",
         "lint": "eslint .",
+        "typecheck": "tsc -b",
         "storybook": "yarn workspace @frauschert/my-awesome-component-library storybook",
         "build-storybook": "yarn workspace @frauschert/my-awesome-component-library build-storybook"
     },

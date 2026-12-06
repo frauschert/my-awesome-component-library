@@ -21,7 +21,7 @@ export interface UseFocusTrapOptions {
     /** Whether the trap is active */
     enabled?: boolean
     /** Ref to the element that should receive initial focus */
-    initialFocusRef?: React.RefObject<HTMLElement>
+    initialFocusRef?: React.RefObject<HTMLElement | null>
     /** Whether to restore focus to the previously focused element on deactivation */
     restoreFocus?: boolean
 }

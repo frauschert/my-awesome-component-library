@@ -8,7 +8,7 @@ import useToggle from './useToggle'
  * @param {RefObject<HTMLElement>} ref - The ref of the element to track.
  * @returns {boolean} - True if the element is hovered, false otherwise.
  */
-export default function useHover(ref: RefObject<HTMLElement>) {
+export default function useHover(ref: RefObject<HTMLElement | null>) {
     const [hovered, toggle] = useToggle(false)
 
     useEventListener(ref, 'mouseover', toggle)

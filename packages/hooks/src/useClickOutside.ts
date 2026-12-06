@@ -2,7 +2,7 @@ import { RefObject } from 'react'
 import useEventListener from './useEventListener'
 
 export default function useClickOutside<T extends HTMLElement>(
-    ref: RefObject<T>,
+    ref: RefObject<T | null>,
     cb: (e: MouseEvent) => void
 ) {
     useEventListener(document, 'pointerdown', (e) => {

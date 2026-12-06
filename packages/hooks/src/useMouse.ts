@@ -59,7 +59,7 @@ export interface UseMouseOptions {
  * ```
  */
 export function useMouse<T extends HTMLElement = HTMLElement>(
-    ref?: RefObject<T>,
+    ref?: RefObject<T | null>,
     options: UseMouseOptions = {}
 ): MouseState {
     const { trackOutside = true, resetOnExit = false, throttleMs = 0 } = options

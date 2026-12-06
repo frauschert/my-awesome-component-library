@@ -21,5 +21,12 @@
         "jsx": "react"
     },
     "include": ["src"],
-    "exclude": ["node_modules", "lib", "src/**/*.stories.tsx"]
+    "exclude": [
+        "node_modules",
+        "lib",
+        "src/**/*.stories.tsx",
+        "src/**/__tests__/**",
+        "src/**/*.test.ts",
+        "src/**/*.test.tsx"
+    ]
 }

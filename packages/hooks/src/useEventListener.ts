@@ -2,7 +2,7 @@ import { RefObject, useEffect, useRef } from 'react'
 
 const isRefObject = <T extends HTMLElement>(
     value: unknown
-): value is RefObject<T> =>
+): value is RefObject<T | null> =>
     !!value && typeof value == 'object' && 'current' in value
 
 /**
@@ -39,7 +39,7 @@ function useEventListener<
     K extends keyof HTMLElementEventMap,
     T extends HTMLElement = HTMLDivElement
 >(
-    element: RefObject<T> | null | undefined,
+    element: RefObject<T | null> | null | undefined,
     type: K,
     handler: (event: HTMLElementEventMap[K]) => void,
     options?: boolean | AddEventListenerOptions | undefined
@@ -51,7 +51,7 @@ function useEventListener<
     KH extends keyof HTMLElementEventMap,
     T extends HTMLElement
 >(
-    element: Window | Document | T | RefObject<T> | null | undefined,
+    element: Window | Document | T | RefObject<T | null> | null | undefined,
     type: KW | KD | KH,
     handler: (
         e:

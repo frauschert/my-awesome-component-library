@@ -14,7 +14,7 @@ export interface TextSelectionState {
 }
 
 export interface UseTextSelectionOptions {
-    ref?: RefObject<HTMLElement>
+    ref?: RefObject<HTMLElement | null>
     isEnabled?: boolean
 }
 

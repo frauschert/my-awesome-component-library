@@ -18,7 +18,7 @@ export type ModalProps = PropsWithChildren<{
     ariaLabel?: string
     ariaDescribedBy?: string
     role?: 'dialog' | 'alertdialog'
-    initialFocusRef?: React.RefObject<HTMLElement>
+    initialFocusRef?: React.RefObject<HTMLElement | null>
     closeOnOverlayClick?: boolean
     closeOnEsc?: boolean
     trapFocus?: boolean

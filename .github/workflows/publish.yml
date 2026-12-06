@@ -23,6 +23,9 @@ jobs:
             - name: Lint
               run: yarn lint
 
+            - name: Typecheck
+              run: yarn typecheck
+
             - name: Build hooks package
               run: yarn workspace @frauschert/react-hooks build
 

@@ -3,7 +3,7 @@ import useEventListener from './useEventListener'
 
 export default function useDetectOutsideClick<
     T extends HTMLElement | null = HTMLElement
->(el: RefObject<T>, initialState: boolean) {
+>(el: RefObject<T | null>, initialState: boolean) {
     const [isActive, setIsActive] = useState(initialState)
 
     const handler = useCallback(

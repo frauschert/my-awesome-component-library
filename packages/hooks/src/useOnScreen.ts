@@ -1,7 +1,7 @@
 import { RefObject, useEffect, useState } from 'react'
 
 export default function useOnScreen(
-    ref: RefObject<HTMLElement>,
+    ref: RefObject<HTMLElement | null>,
     rootMargin: string = '0px'
 ) {
     const [isVisible, setIsVisible] = useState(false)

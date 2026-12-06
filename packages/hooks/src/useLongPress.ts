@@ -69,7 +69,7 @@ export function useLongPressHandlers(
  *   return <div ref={ref}>Press and hold me!</div>
  */
 export default function useLongPress(
-    ref: RefObject<HTMLElement>,
+    ref: RefObject<HTMLElement | null>,
     callback: (event: PointerEvent) => void,
     delay: number = 250,
     type: LongPressType = ['mouse', 'pen', 'touch']

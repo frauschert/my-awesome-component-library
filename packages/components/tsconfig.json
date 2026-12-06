@@ -29,6 +29,9 @@
         "node_modules",
         "lib",
         "src/**/*.stories.tsx",
+        "src/**/__tests__/**",
+        "src/**/*.test.ts",
+        "src/**/*.test.tsx",
         "src/jest-setup.ts"
     ]
 }
