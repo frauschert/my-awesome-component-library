@@ -1,10 +1,18 @@
-import React, { useMemo, useRef, useState } from 'react'
+import React, { useRef, useState } from 'react'
 import Input from './Input'
-import type { InputProps, NumberInputProps } from './types'
+import type { InputBaseProps, NumberInputProps } from './types'
 
 export type NumberFieldProps = Omit<
-    InputProps & NumberInputProps,
-    'type' | 'onChange' | 'initialValue' | 'value'
+    React.InputHTMLAttributes<HTMLInputElement> &
+        NumberInputProps &
+        InputBaseProps,
+    | 'type'
+    | 'onChange'
+    | 'initialValue'
+    | 'value'
+    | 'defaultValue'
+    | 'onValueChange'
+    | 'onDebouncedValueChange'
 > & {
     value?: number | null
     defaultValue?: number | null
@@ -105,7 +113,7 @@ const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
                 type="number"
                 inputMode="decimal"
                 pattern="[0-9]*"
-                value={inner as any}
+                value={inner}
                 onValueChange={(v) =>
                     typeof v === 'string' && handleValueChange(v)
                 }
@@ -118,7 +126,7 @@ const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
                 min={min}
                 max={max}
                 step={step}
-                {...(rest as any)}
+                {...rest}
             />
         )
     }

@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 
-export interface DropdownMenuItem<T = any> {
+export interface DropdownMenuItem<T = unknown> {
     id: string | number
     label: string | ReactNode
     value: T
@@ -9,7 +9,7 @@ export interface DropdownMenuItem<T = any> {
     children?: DropdownMenuItem<T>[]
 }
 
-export interface DropdownMenuProps<T = any> {
+export interface DropdownMenuProps<T = unknown> {
     // Required props
     items: DropdownMenuItem<T>[]
 
@@ -43,7 +43,7 @@ export interface DropdownMenuProps<T = any> {
     disabled?: boolean
 }
 
-export interface DropdownContextValue<T = any> {
+export interface DropdownContextValue<T = unknown> {
     selectedValues: T[]
     isOpen: boolean
     setIsOpen: (open: boolean) => void

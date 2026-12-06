@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react'
 import './virtuallist.scss'
 import { classNames } from '../../utility/classnames'
 
-export interface VirtualListProps<T = any> {
+export interface VirtualListProps<T = unknown> {
     /** Array of items to render */
     items: T[]
     /** Height of each item in pixels */

@@ -13,13 +13,10 @@ export interface ErrorBoundaryOptions {
     onReset?: () => void
 }
 
+type ErrorBoundaryInnerProps = React.PropsWithChildren<ErrorBoundaryOptions>
+
 class ErrorBoundaryInner extends React.Component<
-    React.PropsWithChildren<{
-        fallback?: React.ReactNode | FallbackRender
-        onError?: (error: Error, info: React.ErrorInfo) => void
-        resetKeys?: unknown[]
-        onReset?: () => void
-    }>,
+    ErrorBoundaryInnerProps,
     { error: Error | null }
 > {
     state = { error: null as Error | null }
@@ -32,13 +29,14 @@ class ErrorBoundaryInner extends React.Component<
         this.props.onError?.(error, info)
     }
 
-    componentDidUpdate(prevProps: Readonly<any>): void {
+    componentDidUpdate(prevProps: Readonly<ErrorBoundaryInnerProps>): void {
         if (!this.state.error) return
         const { resetKeys } = this.props
-        if (!resetKeys || !prevProps.resetKeys) return
+        const prevResetKeys = prevProps.resetKeys
+        if (!resetKeys || !prevResetKeys) return
         const changed =
-            resetKeys.length !== prevProps.resetKeys.length ||
-            resetKeys.some((v, i) => v !== prevProps.resetKeys[i])
+            resetKeys.length !== prevResetKeys.length ||
+            resetKeys.some((v, i) => v !== prevResetKeys[i])
         if (changed) {
             this.setState({ error: null })
             this.props.onReset?.()
@@ -62,7 +60,7 @@ class ErrorBoundaryInner extends React.Component<
     }
 }
 
-export function withErrorBoundary<P>(
+export function withErrorBoundary<P extends object>(
     Component: React.ComponentType<P>,
     options: ErrorBoundaryOptions = {}
 ) {
@@ -76,7 +74,7 @@ export function withErrorBoundary<P>(
                 resetKeys={resetKeys}
                 onReset={onReset}
             >
-                <Component {...(props as any)} />
+                <Component {...props} />
             </ErrorBoundaryInner>
         )
     }

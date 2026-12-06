@@ -1,7 +1,10 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
-import Input from '../Input'
+import { axe, toHaveNoViolations } from 'jest-axe'
+import Input, { TextField, NumberField } from '../Input'
+
+expect.extend(toHaveNoViolations)
 
 describe('Input', () => {
     it('associates label with input and focuses on label click', () => {
@@ -40,5 +43,16 @@ describe('Input', () => {
         describedBy!.split(' ').forEach((id) => {
             expect(document.getElementById(id)).toBeInTheDocument()
         })
+    })
+
+    it('has no accessibility violations across Input, TextField, and NumberField', async () => {
+        const { container } = render(
+            <div>
+                <Input type="text" label="Name" />
+                <TextField label="Bio" clearable defaultValue="Hello" />
+                <NumberField label="Quantity" defaultValue={2} />
+            </div>
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

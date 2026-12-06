@@ -1,8 +1,22 @@
-import React, { forwardRef, useId, useMemo, useRef, useState } from 'react'
+import React, {
+    forwardRef,
+    useCallback,
+    useId,
+    useMemo,
+    useRef,
+    useState,
+} from 'react'
 import { useDebounceEffect } from '@frauschert/react-hooks'
 import { InputProps } from './types'
 
 import './input.scss'
+
+const toInputValue = (
+    val: React.InputHTMLAttributes<HTMLInputElement>['value']
+): string | number | undefined => {
+    if (typeof val === 'string' || typeof val === 'number') return val
+    return undefined
+}
 
 const Input = forwardRef<HTMLInputElement, InputProps>((props, ref) => {
     const {
@@ -30,15 +44,25 @@ const Input = forwardRef<HTMLInputElement, InputProps>((props, ref) => {
     } = props
     const [locked, setLocked] = useState(lockedProp ?? false)
     const [focussed, setFocussed] = useState((focussedProp && locked) || false)
+    const emitLegacyTypedChange = useCallback(
+        (next: string | number) => {
+            if (props.type === 'number' && typeof next === 'number') {
+                props.onChange?.(next)
+            } else if (props.type === 'text' && typeof next === 'string') {
+                props.onChange?.(next)
+            }
+        },
+        [props]
+    )
     const [value, setValue] = useInputEffect({
         type,
         // seed from explicit initialValue first; else if uncontrolled, seed from defaultValue
         initialValue:
             initialValue ??
             (controlledValue === undefined
-                ? (defaultValueProp as any)
+                ? toInputValue(defaultValueProp)
                 : undefined),
-        onLegacyTypedChange: onLegacyTypedChange as any,
+        onLegacyTypedChange: emitLegacyTypedChange,
         onValueChange,
         onDebouncedValueChange,
         debounceMs,
@@ -46,8 +70,9 @@ const Input = forwardRef<HTMLInputElement, InputProps>((props, ref) => {
 
     // Sync controlled value if provided
     React.useEffect(() => {
-        if (controlledValue !== undefined) {
-            setValue(controlledValue as any)
+        const normalized = toInputValue(controlledValue)
+        if (normalized !== undefined) {
+            setValue(normalized)
         }
     }, [controlledValue, setValue])
 

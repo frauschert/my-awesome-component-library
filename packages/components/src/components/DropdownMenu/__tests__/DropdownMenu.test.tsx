@@ -1,7 +1,10 @@
 import React from 'react'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import DropdownMenu from '../DropdownMenu'
+
+expect.extend(toHaveNoViolations)
 
 const defaultItems = [
     { id: 1, label: 'Option 1', value: 'option1' },
@@ -170,5 +173,36 @@ describe('DropdownMenu', () => {
         )
         expect(updatedOption1).toHaveAttribute('aria-selected', 'false')
         expect(updatedOption2).toHaveAttribute('aria-selected', 'true')
+    })
+
+    it('reflects initial controlled value without user click', async () => {
+        render(
+            <DropdownMenu
+                items={defaultItems}
+                trigger="Open Menu"
+                value="option2"
+                open={true}
+            />
+        )
+
+        const options = await screen.findAllByRole('option')
+        const option2 = options.find((opt) => opt.textContent === 'Option 2')
+        expect(option2).toHaveAttribute('aria-selected', 'true')
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <DropdownMenu
+                items={defaultItems}
+                trigger="Open Menu"
+                aria-label="Actions"
+            />
+        )
+        expect(await axe(container)).toHaveNoViolations()
+
+        fireEvent.click(screen.getByRole('button', { name: 'Open Menu' }))
+        const listbox = await screen.findByRole('listbox')
+        expect(await axe(container)).toHaveNoViolations()
+        expect(await axe(listbox)).toHaveNoViolations()
     })
 })

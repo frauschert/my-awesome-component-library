@@ -1,12 +1,17 @@
 import React from 'react'
 import Input from './Input'
-import type { InputProps, TextInputProps } from './types'
+import type { InputBaseProps, TextInputProps } from './types'
 
-export type TextFieldProps = Omit<InputProps & TextInputProps, 'type'>
+export type TextFieldProps = Omit<
+    React.InputHTMLAttributes<HTMLInputElement> &
+        TextInputProps &
+        InputBaseProps,
+    'type'
+>
 
 const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
     (props, ref) => {
-        return <Input ref={ref} {...(props as any)} type="text" />
+        return <Input ref={ref} {...props} type="text" />
     }
 )
 

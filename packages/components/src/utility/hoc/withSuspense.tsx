@@ -4,7 +4,7 @@ export interface WithSuspenseOptions {
     fallback?: React.ReactNode
 }
 
-export function withSuspense<P>(
+export function withSuspense<P extends object>(
     Component: React.ComponentType<P>,
     options: WithSuspenseOptions = {}
 ) {
@@ -12,7 +12,7 @@ export function withSuspense<P>(
 
     const Wrapped: React.FC<P> = (props) => (
         <React.Suspense fallback={fallback}>
-            <Component {...(props as any)} />
+            <Component {...props} />
         </React.Suspense>
     )
 

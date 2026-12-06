@@ -6,7 +6,7 @@ export interface WithClickOutsideOptions {
 }
 
 export function withClickOutside<
-    P extends { onOutsideClick?: (e: MouseEvent | TouchEvent) => void }
+    P extends object & { onOutsideClick?: (e: MouseEvent | TouchEvent) => void }
 >(Component: React.ComponentType<P>, options: WithClickOutsideOptions = {}) {
     const Wrapped: React.FC<P> = (props) => {
         const ref = React.useRef<HTMLDivElement>(null)
@@ -19,7 +19,7 @@ export function withClickOutside<
 
         return (
             <div ref={ref} data-hoc="withClickOutside">
-                <Component {...(props as any)} />
+                <Component {...props} />
             </div>
         )
     }

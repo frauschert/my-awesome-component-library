@@ -1,31 +1,17 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react'
-import {
-    atom,
-    useAtom,
-    useOnClickOutside,
-    useMenuPosition,
-} from '@frauschert/react-hooks'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useOnClickOutside, useMenuPosition } from '@frauschert/react-hooks'
 import { DropdownContext } from './context'
-import { DropdownMenuItem, DropdownMenuProps } from './types'
+import { DropdownMenuContent } from './DropdownMenuContent'
+import { DropdownMenuProps } from './types'
 import { classNames } from '../../utility/classnames'
-import Portal from '../Portal'
-import Input from '../Input'
 import Button from '../Button'
 
 import './dropdown-menu.scss'
 
-// Create atoms outside component to maintain state
-const createDropdownState = (defaultOpen: boolean) => atom(defaultOpen)
-const createSelectedValuesState = <T,>(
-    defaultValue: T | T[] | undefined
-) =>
-    atom<T[]>(
-        Array.isArray(defaultValue)
-            ? defaultValue
-            : defaultValue
-            ? [defaultValue]
-            : []
-    )
+const normalizeValues = <T,>(val: T | T[] | undefined): T[] => {
+    if (val === undefined) return []
+    return Array.isArray(val) ? val : [val]
+}
 
 const DropdownMenu = <T,>({
     items,
@@ -49,34 +35,37 @@ const DropdownMenu = <T,>({
     'aria-label': ariaLabel,
     disabled = false,
 }: DropdownMenuProps<T>) => {
-    // Refs
-    const triggerRef = React.useRef<HTMLButtonElement | null>(null)
+    const triggerRef = useRef<HTMLButtonElement | null>(null)
     const menuRef = useRef<HTMLDivElement>(null)
     const searchInputRef = useRef<HTMLInputElement>(null)
+    const outsideClickRefs = useMemo(() => [menuRef, triggerRef], [])
 
-    // State atoms
-    const openState = React.useMemo(() => createDropdownState(defaultOpen), [])
-    const [isOpen, setIsOpen] = useAtom(openState)
-    const selectedValuesState = React.useMemo(
-        () => createSelectedValuesState<T>(defaultValue),
-        []
+    const [internalOpen, setInternalOpen] = useState(defaultOpen)
+    const [internalSelectedValues, setInternalSelectedValues] = useState<T[]>(
+        () => normalizeValues(defaultValue)
     )
-    const [selectedValues, setSelectedValues] = useAtom(selectedValuesState)
     const [searchQuery, setSearchQuery] = useState('')
 
-    // Controlled mode handling
-    const isControlled = controlledOpen !== undefined
-    const isOpen_ = isControlled ? controlledOpen : isOpen
+    const isOpenControlled = controlledOpen !== undefined
+    const isOpen_ = isOpenControlled ? controlledOpen : internalOpen
 
-    // Event handlers
+    const isValueControlled = value !== undefined
+    const selectedValues = useMemo(
+        () =>
+            isValueControlled
+                ? normalizeValues(value)
+                : internalSelectedValues,
+        [isValueControlled, value, internalSelectedValues]
+    )
+
     const handleOpenChange = useCallback(
         (nextOpen: boolean) => {
-            if (!isControlled) {
-                setIsOpen(nextOpen)
+            if (!isOpenControlled) {
+                setInternalOpen(nextOpen)
             }
             onOpenChange?.(nextOpen)
         },
-        [isControlled, onOpenChange, setIsOpen]
+        [isOpenControlled, onOpenChange]
     )
 
     const handleSelect = useCallback(
@@ -85,10 +74,14 @@ const DropdownMenu = <T,>({
                 const newValues = selectedValues.includes(itemValue)
                     ? selectedValues.filter((v) => v !== itemValue)
                     : [...selectedValues, itemValue]
-                setSelectedValues(newValues)
+                if (!isValueControlled) {
+                    setInternalSelectedValues(newValues)
+                }
                 onChange?.(newValues)
             } else {
-                setSelectedValues([itemValue])
+                if (!isValueControlled) {
+                    setInternalSelectedValues([itemValue])
+                }
                 onChange?.(itemValue)
                 if (closeOnSelect) {
                     handleOpenChange(false)
@@ -98,42 +91,26 @@ const DropdownMenu = <T,>({
         [
             multiple,
             selectedValues,
+            isValueControlled,
             onChange,
             closeOnSelect,
             handleOpenChange,
-            setSelectedValues,
         ]
     )
 
-    // Click outside handling
-    useOnClickOutside([menuRef, triggerRef], () => {
+    useOnClickOutside(outsideClickRefs, () => {
         if (isOpen_) {
             handleOpenChange(false)
         }
     })
 
-    // Keyboard navigation
     useEffect(() => {
         if (!isOpen_) return
 
         const handleKeyDown = (e: KeyboardEvent) => {
-            switch (e.key) {
-                case 'Escape':
-                    handleOpenChange(false)
-                    triggerRef.current?.focus()
-                    break
-                case 'ArrowDown':
-                    e.preventDefault()
-                    // Focus next item or first if none focused
-                    break
-                case 'ArrowUp':
-                    e.preventDefault()
-                    // Focus previous item or last if none focused
-                    break
-                case 'Enter':
-                case ' ':
-                    // Select focused item
-                    break
+            if (e.key === 'Escape') {
+                handleOpenChange(false)
+                triggerRef.current?.focus()
             }
         }
 
@@ -141,17 +118,14 @@ const DropdownMenu = <T,>({
         return () => window.removeEventListener('keydown', handleKeyDown)
     }, [isOpen_, handleOpenChange])
 
-    // Position management
     const getMenuPosition = useMenuPosition(triggerRef, placement)
 
-    // Focus management
     useEffect(() => {
         if (isOpen_ && searchable) {
             searchInputRef.current?.focus()
         }
     }, [isOpen_, searchable])
 
-    // Position management
     useEffect(() => {
         if (!isOpen_) return
 
@@ -174,7 +148,6 @@ const DropdownMenu = <T,>({
         }
     }, [isOpen_])
 
-    // Filter items based on search
     const filteredItems =
         searchable && searchQuery
             ? items.filter(
@@ -185,31 +158,6 @@ const DropdownMenu = <T,>({
                           .includes(searchQuery.toLowerCase())
               )
             : items
-
-    // Type guard for React elements
-    const isReactElement = (element: unknown): element is React.ReactElement => {
-        return React.isValidElement(element)
-    }
-
-    // Render item content
-    const renderItemContent = (item: DropdownMenuItem<T>) => {
-        if (renderItem) {
-            return renderItem(item)
-        }
-        return (
-            <>
-                {item.icon && (
-                    <span className="dropdown-menu__item-icon">
-                        {item.icon}
-                    </span>
-                )}
-                <span className="dropdown-menu__item-label">{item.label}</span>
-                {multiple && selectedValues.includes(item.value) && (
-                    <span className="dropdown-menu__item-check">✓</span>
-                )}
-            </>
-        )
-    }
 
     const menuClasses = classNames(
         'dropdown-menu',
@@ -223,16 +171,19 @@ const DropdownMenu = <T,>({
         className
     )
 
+    const contextValue = useMemo(
+        () => ({
+            selectedValues,
+            isOpen: isOpen_,
+            setIsOpen: handleOpenChange,
+            onSelect: (val: unknown) => handleSelect(val as T),
+            multiple,
+        }),
+        [selectedValues, isOpen_, handleOpenChange, handleSelect, multiple]
+    )
+
     return (
-        <DropdownContext.Provider
-            value={{
-                selectedValues,
-                isOpen: isOpen_,
-                setIsOpen: handleOpenChange,
-                onSelect: handleSelect,
-                multiple,
-            }}
-        >
+        <DropdownContext.Provider value={contextValue}>
             <div className={menuClasses}>
                 <Button
                     ref={triggerRef}
@@ -255,84 +206,37 @@ const DropdownMenu = <T,>({
                     aria-haspopup="listbox"
                     aria-expanded={isOpen_}
                 >
-                    {typeof triggerProp === 'string'
-                        ? triggerProp
-                        : isReactElement(triggerProp)
+                    {typeof triggerProp === 'string' ||
+                    React.isValidElement(triggerProp)
                         ? triggerProp
                         : null}
                 </Button>
 
                 {isOpen_ && (
-                    <Portal>
-                        <div
-                            className="dropdown-menu__content"
-                            ref={menuRef}
-                            role="listbox"
-                            aria-labelledby={ariaLabel}
-                            style={{
-                                maxHeight,
-                                position: 'fixed',
-                                ...getMenuPosition(),
-                                minWidth: Math.max(
-                                    triggerRef.current?.getBoundingClientRect()
-                                        .width ?? 200,
-                                    200
-                                ),
-                            }}
-                        >
-                            {searchable && (
-                                <div className="dropdown-menu__search">
-                                    <Input
-                                        ref={searchInputRef}
-                                        type="text"
-                                        value={searchQuery}
-                                        placeholder={searchPlaceholder}
-                                        onValueChange={(value) =>
-                                            setSearchQuery(value.toString())
-                                        }
-                                        sizeVariant="sm"
-                                        clearable
-                                        onClear={() => setSearchQuery('')}
-                                    />
-                                </div>
-                            )}
-
-                            <div className="dropdown-menu__items">
-                                {filteredItems.map((item) => (
-                                    <div
-                                        key={item.id}
-                                        className={classNames(
-                                            'dropdown-menu__item',
-                                            {
-                                                'dropdown-menu__item--selected':
-                                                    selectedValues.includes(
-                                                        item.value
-                                                    ),
-                                                'dropdown-menu__item--disabled':
-                                                    item.disabled || false,
-                                            }
-                                        )}
-                                        role="option"
-                                        aria-selected={selectedValues.includes(
-                                            item.value
-                                        )}
-                                        onClick={() =>
-                                            !item.disabled &&
-                                            handleSelect(item.value)
-                                        }
-                                        tabIndex={-1}
-                                    >
-                                        {renderItemContent(item)}
-                                    </div>
-                                ))}
-                                {filteredItems.length === 0 && (
-                                    <div className="dropdown-menu__no-results">
-                                        No results found
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </Portal>
+                    <DropdownMenuContent
+                        menuRef={menuRef}
+                        searchInputRef={searchInputRef}
+                        items={filteredItems}
+                        selectedValues={selectedValues}
+                        multiple={multiple}
+                        searchable={searchable}
+                        searchQuery={searchQuery}
+                        searchPlaceholder={searchPlaceholder}
+                        onSearchChange={setSearchQuery}
+                        onSelect={handleSelect}
+                        renderItem={renderItem}
+                        ariaLabel={ariaLabel}
+                        style={{
+                            maxHeight,
+                            position: 'fixed',
+                            ...getMenuPosition(),
+                            minWidth: Math.max(
+                                triggerRef.current?.getBoundingClientRect()
+                                    .width ?? 200,
+                                200
+                            ),
+                        }}
+                    />
                 )}
             </div>
         </DropdownContext.Provider>
