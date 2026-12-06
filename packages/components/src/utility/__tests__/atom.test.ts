@@ -1,4 +1,4 @@
-import { atom } from '../atom'
+import { atom } from '@frauschert/react-hooks'
 
 describe('atom', () => {
     it('primitive atom: get/set/subscribe', () => {
