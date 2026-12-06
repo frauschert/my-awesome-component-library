@@ -15,12 +15,13 @@ export {
 export { default as debounce } from './debounce'
 
 // Named exports not covered by the bulk re-export below
-export { useMenuPosition } from './useOnClickOutside'
 export type {
     ResizeOptions,
     ResizeDirection,
     UseResizeReturn,
 } from './useResize'
+
+import useMenuPosition from './useMenuPosition'
 
 import useDebounceEffect from './useDebounceEffect'
 import usePrevious from './usePrevious'
@@ -133,6 +134,7 @@ export {
     useLocalStorage,
     useSessionStorage,
     useOnClickOutside,
+    useMenuPosition,
     useKeyPress,
     useOnScreen,
     useAnimationFrame,
@@ -411,6 +413,7 @@ export default {
     useLocalStorage,
     useSessionStorage,
     useOnClickOutside,
+    useMenuPosition,
     useKeyPress,
     useOnScreen,
     useAnimationFrame,
