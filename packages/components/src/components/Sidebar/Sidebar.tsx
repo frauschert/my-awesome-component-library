@@ -1,4 +1,5 @@
-import React, { useState, useCallback, useEffect, ReactNode } from 'react'
+import React, { useCallback, ReactNode } from 'react'
+import { useControllableState } from '@frauschert/react-hooks'
 import { classNames } from '../../utility/classnames'
 import './sidebar.scss'
 
@@ -71,34 +72,29 @@ export const Sidebar: React.FC<SidebarProps> = ({
     style,
     renderItem,
 }) => {
-    // Collapsed state management
-    const [internalCollapsed, setInternalCollapsed] = useState(defaultCollapsed)
-    const isCollapsed =
-        controlledCollapsed !== undefined
-            ? controlledCollapsed
-            : internalCollapsed
+    const { value: isCollapsed, setValue: setCollapsed } =
+        useControllableState({
+            value: controlledCollapsed,
+            defaultValue: defaultCollapsed,
+            onChange: onCollapsedChange,
+        })
 
-    // Selected state management
-    const [internalSelectedId, setInternalSelectedId] =
-        useState(defaultSelectedId)
-    const selectedId =
-        controlledSelectedId !== undefined
-            ? controlledSelectedId
-            : internalSelectedId
+    const { value: selectedId, setValue: setSelectedId } =
+        useControllableState<string | undefined>({
+            value: controlledSelectedId,
+            defaultValue: defaultSelectedId,
+        })
 
-    // Expanded state management
-    const [internalExpandedIds, setInternalExpandedIds] =
-        useState<string[]>(defaultExpandedIds)
-    const expandedIds =
-        controlledExpandedIds !== undefined
-            ? controlledExpandedIds
-            : internalExpandedIds
+    const { value: expandedIds, setValue: setExpandedIds } =
+        useControllableState<string[]>({
+            value: controlledExpandedIds,
+            defaultValue: defaultExpandedIds,
+            onChange: onExpandedChange,
+        })
 
     const handleCollapsedToggle = useCallback(() => {
-        const newCollapsed = !isCollapsed
-        setInternalCollapsed(newCollapsed)
-        onCollapsedChange?.(newCollapsed)
-    }, [isCollapsed, onCollapsedChange])
+        setCollapsed((prev) => !prev)
+    }, [setCollapsed])
 
     const handleItemClick = useCallback(
         (item: SidebarItem, event: React.MouseEvent) => {
@@ -110,16 +106,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
             // If item has children, toggle expansion
             if (item.children && item.children.length > 0) {
                 event.preventDefault()
-                const newExpandedIds = expandedIds.includes(item.id)
-                    ? expandedIds.filter((id) => id !== item.id)
-                    : [...expandedIds, item.id]
-
-                setInternalExpandedIds(newExpandedIds)
-                onExpandedChange?.(newExpandedIds)
+                setExpandedIds((prev) =>
+                    prev.includes(item.id)
+                        ? prev.filter((id) => id !== item.id)
+                        : [...prev, item.id]
+                )
             }
 
             // Handle selection
-            setInternalSelectedId(item.id)
+            setSelectedId(item.id)
             onSelect?.(item.id, item)
 
             // Handle custom onClick
@@ -130,7 +125,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 // Link will navigate
             }
         },
-        [expandedIds, onExpandedChange, onSelect]
+        [setExpandedIds, setSelectedId, onSelect]
     )
 
     const renderSidebarItem = (
@@ -250,10 +245,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
     )
 
     return (
-        <aside
+        <nav
             className={sidebarClasses}
             style={style}
-            role="navigation"
             aria-label="Sidebar navigation"
         >
             {header && <div className="sidebar__header">{header}</div>}
@@ -278,7 +272,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         : collapseIcon || <span aria-hidden="true">←</span>}
                 </button>
             )}
-        </aside>
+        </nav>
     )
 }
 

@@ -1,10 +1,5 @@
-import React, {
-    forwardRef,
-    useCallback,
-    useEffect,
-    useRef,
-    useState,
-} from 'react'
+import React, { forwardRef, useCallback, useEffect, useRef } from 'react'
+import { useControllableState } from '@frauschert/react-hooks'
 import { classNames } from '../../utility/classnames'
 import './Carousel.scss'
 
@@ -83,23 +78,25 @@ const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
         const slides = React.Children.toArray(children)
         const count = slides.length
 
-        const isControlled = controlledIndex !== undefined
-        const [internalIndex, setInternalIndex] = useState(defaultIndex)
-        const current = isControlled ? controlledIndex : internalIndex
+        const { value: current, setValue: setCurrent } = useControllableState({
+            value: controlledIndex,
+            defaultValue: defaultIndex,
+            onChange: onSlideChange,
+        })
         const pausedRef = useRef(false)
 
         const goTo = useCallback(
             (index: number) => {
+                if (count === 0) return
                 let next = index
                 if (loop) {
                     next = ((index % count) + count) % count
                 } else {
                     next = Math.max(0, Math.min(index, count - 1))
                 }
-                if (!isControlled) setInternalIndex(next)
-                onSlideChange?.(next)
+                setCurrent(next)
             },
-            [count, isControlled, loop, onSlideChange]
+            [count, loop, setCurrent]
         )
 
         const goNext = useCallback(() => goTo(current + 1), [current, goTo])

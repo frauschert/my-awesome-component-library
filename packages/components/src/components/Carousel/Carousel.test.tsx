@@ -1,7 +1,10 @@
 import React from 'react'
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import Carousel from './Carousel'
+
+expect.extend(toHaveNoViolations)
 
 const slides = [
     <div key="1">Slide 1</div>,
@@ -199,5 +202,10 @@ describe('Carousel', () => {
         )
         const track = screen.getByText('Slide 1').closest('.carousel__track')
         expect(track).toHaveStyle('transform: translateX(-100%)')
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(<Carousel>{slides}</Carousel>)
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

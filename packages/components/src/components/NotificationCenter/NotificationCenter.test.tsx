@@ -1,10 +1,13 @@
 import React from 'react'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import NotificationCenter, {
     NotificationCenterProvider,
     useNotificationCenter,
 } from './NotificationCenter'
+
+expect.extend(toHaveNoViolations)
 
 // Test component to trigger notifications
 const TestTrigger = () => {
@@ -369,5 +372,35 @@ describe('NotificationCenter', () => {
             expect(screen.getByText('View')).toBeInTheDocument()
             expect(screen.getByText('Dismiss')).toBeInTheDocument()
         })
+    })
+
+    it('closes on outside click and stays open on inside click', async () => {
+        renderWithProvider(<NotificationCenter />)
+
+        const trigger = screen.getByRole('button', { name: /notifications/i })
+        fireEvent.click(trigger)
+
+        const panel = screen.getByRole('dialog', {
+            name: /notification center/i,
+        })
+        expect(panel).toBeInTheDocument()
+
+        fireEvent.mouseDown(panel)
+        expect(screen.getByRole('dialog')).toBeInTheDocument()
+
+        fireEvent.mouseDown(document.body)
+
+        await waitFor(() => {
+            expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+        })
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = renderWithProvider(<NotificationCenter />)
+        expect(await axe(container)).toHaveNoViolations()
+
+        const trigger = screen.getByRole('button', { name: /notifications/i })
+        fireEvent.click(trigger)
+        expect(await axe(document.body)).toHaveNoViolations()
     })
 })

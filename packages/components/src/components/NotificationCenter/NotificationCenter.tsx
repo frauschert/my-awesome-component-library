@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react'
+import { useOnClickOutside } from '@frauschert/react-hooks'
 import { classNames } from '../../utility/classnames'
 import Portal from '../Portal'
 import {
@@ -52,6 +53,9 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
     } = useNotificationCenter()
 
     const [isOpen, setIsOpen] = useState(false)
+    const triggerRef = useRef<HTMLButtonElement>(null)
+    const panelRef = useRef<HTMLDivElement>(null)
+    const outsideClickRefs = useMemo(() => [triggerRef, panelRef], [])
 
     // Close on Escape key
     useEffect(() => {
@@ -68,29 +72,13 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
     }, [isOpen])
 
     // Close when clicking outside
-    useEffect(() => {
-        if (!isOpen) return
-
-        const handleClickOutside = (e: MouseEvent) => {
-            const target = e.target as HTMLElement
-            if (
-                !target.closest('.notification-center') &&
-                !target.closest('.notification-center__trigger')
-            ) {
-                setIsOpen(false)
-            }
-        }
-
-        // Add delay to avoid immediate close on open
-        const timeoutId = setTimeout(() => {
-            document.addEventListener('mousedown', handleClickOutside)
-        }, 100)
-
-        return () => {
-            clearTimeout(timeoutId)
-            document.removeEventListener('mousedown', handleClickOutside)
+    const handleClickOutside = useCallback(() => {
+        if (isOpen) {
+            setIsOpen(false)
         }
     }, [isOpen])
+
+    useOnClickOutside(outsideClickRefs, handleClickOutside)
 
     const handleToggle = () => {
         setIsOpen((prev) => !prev)
@@ -151,6 +139,7 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
     return (
         <>
             <button
+                ref={triggerRef}
                 type="button"
                 className={classNames(
                     'notification-center__trigger',
@@ -176,6 +165,7 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
             {isOpen && (
                 <Portal wrapperId="notification-center-portal">
                     <div
+                        ref={panelRef}
                         className={classNames(
                             'notification-center',
                             `notification-center--${position}`,

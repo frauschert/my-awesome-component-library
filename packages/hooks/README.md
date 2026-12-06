@@ -38,7 +38,13 @@ import {
 
 ### Hooks
 
-See [src/README.md](src/README.md) for full API documentation.
+-   **State & Storage**: `useControllableState`, `useLocalStorage`, `useSessionStorage`, `usePrevious`, `useUndoRedo`, `useToggle`, `useMap`, `useSet`
+-   **DOM & Events**: `useOnClickOutside`, `useClickAway`, `useEventListener`, `useKeyPress`, `useHover`, `useFocusWithin`, `useFullscreen`, `useCopyToClipboard`
+-   **Timers & Async**: `useDebounce`, `useThrottle`, `useTimeout`, `useTimeoutFn`, `useInterval`, `useAsync`, `useFetch`
+-   **Observers & Viewport**: `useResizeObserver`, `useIntersectionObserver`, `useOnScreen`, `useMediaQuery`, `useWindowSize`, `useSize`, `useRect`, `useScrollPosition`
+-   **Layout & Accessibility**: `useMenuPosition`, `useFocusTrap`, `useScrollLock`, `useFocusReturn`, `useReducedMotion`
+
+See the [full API documentation on GitHub](https://github.com/frauschert/my-awesome-component-library/blob/main/packages/hooks/src/README.md).
 
 ## License
 

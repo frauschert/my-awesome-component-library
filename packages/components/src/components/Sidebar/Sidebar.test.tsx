@@ -1,7 +1,10 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import Sidebar, { SidebarItem } from './Sidebar'
+
+expect.extend(toHaveNoViolations)
 
 const mockItems: SidebarItem[] = [
     { id: '1', label: 'Dashboard', icon: '📊' },
@@ -310,6 +313,17 @@ describe('Sidebar', () => {
 
             const reportsLink = screen.getByText('Reports').closest('button')
             expect(reportsLink).toBeDisabled()
+        })
+
+        it('has no accessibility violations', async () => {
+            const { container } = render(
+                <Sidebar
+                    items={mockItems}
+                    defaultSelectedId="1"
+                    defaultExpandedIds={['3']}
+                />
+            )
+            expect(await axe(container)).toHaveNoViolations()
         })
     })
 })
