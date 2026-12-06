@@ -8,55 +8,65 @@ import React, {
     isValidElement,
 } from 'react'
 import { classNames } from '../../utility/classnames'
+import { SplitPaneGutter } from './SplitPaneGutter'
+import type { PaneProps, SplitPaneProps } from './types'
 import './SplitPane.scss'
 
-export type SplitDirection = 'horizontal' | 'vertical'
-export type SplitPaneSize = number | string
+export type {
+    SplitDirection,
+    SplitPaneSize,
+    SplitPaneProps,
+    PaneProps,
+} from './types'
 
-export interface SplitPaneProps {
-    /** Split direction */
-    direction?: SplitDirection
-    /** Initial sizes of panes (percentages or pixels) */
-    initialSizes?: SplitPaneSize[]
-    /** Minimum size for each pane in pixels */
-    minSizes?: number[]
-    /** Maximum size for each pane in pixels */
-    maxSizes?: number[]
-    /** Allow panes to be collapsed */
-    collapsible?: boolean | boolean[]
-    /** Collapsed state for each pane */
-    collapsed?: boolean[]
-    /** Callback when sizes change */
-    onSizeChange?: (sizes: number[]) => void
-    /** Callback when pane is collapsed/expanded */
-    onCollapse?: (index: number, collapsed: boolean) => void
-    /** Storage key for persisting layout */
-    storageKey?: string
-    /** Splitter size in pixels */
-    splitterSize?: number
-    /** Show gutters between panes */
-    showGutters?: boolean
-    /** Custom gutter content */
-    renderGutter?: (index: number, direction: SplitDirection) => React.ReactNode
-    /** Children panes */
-    children: React.ReactNode
-    /** Additional class name */
-    className?: string
-}
+function computeResizedSizes(
+    initialSizes: number[],
+    leftIndex: number,
+    rightIndex: number,
+    delta: number,
+    containerSize: number,
+    minSizes: number[],
+    maxSizes: number[]
+): number[] {
+    if (leftIndex < 0 || rightIndex >= initialSizes.length) {
+        return initialSizes
+    }
 
-export interface PaneProps {
-    /** Minimum size in pixels */
-    minSize?: number
-    /** Maximum size in pixels */
-    maxSize?: number
-    /** Is this pane collapsible */
-    collapsible?: boolean
-    /** Initial collapsed state */
-    collapsed?: boolean
-    /** Pane content */
-    children: React.ReactNode
-    /** Additional class name */
-    className?: string
+    const safeContainerSize = containerSize > 0 ? containerSize : 100
+    const deltaPercent = (delta / safeContainerSize) * 100
+    const newSizes = [...initialSizes]
+
+    const minLeftPercent = ((minSizes[leftIndex] || 50) / safeContainerSize) * 100
+    const minRightPercent =
+        ((minSizes[rightIndex] || 50) / safeContainerSize) * 100
+    const maxLeftPercent =
+        ((maxSizes[leftIndex] || Infinity) / safeContainerSize) * 100
+    const maxRightPercent =
+        ((maxSizes[rightIndex] || Infinity) / safeContainerSize) * 100
+
+    const combined = newSizes[leftIndex] + newSizes[rightIndex]
+    let newLeftSize = newSizes[leftIndex] + deltaPercent
+    let newRightSize = newSizes[rightIndex] - deltaPercent
+
+    if (newLeftSize < minLeftPercent) {
+        newLeftSize = minLeftPercent
+        newRightSize = combined - minLeftPercent
+    } else if (newLeftSize > maxLeftPercent) {
+        newLeftSize = maxLeftPercent
+        newRightSize = combined - maxLeftPercent
+    }
+
+    if (newRightSize < minRightPercent) {
+        newRightSize = minRightPercent
+        newLeftSize = combined - minRightPercent
+    } else if (newRightSize > maxRightPercent) {
+        newRightSize = maxRightPercent
+        newLeftSize = combined - maxRightPercent
+    }
+
+    newSizes[leftIndex] = newLeftSize
+    newSizes[rightIndex] = newRightSize
+    return newSizes
 }
 
 export const Pane: React.FC<PaneProps> = ({ children, className }) => {
@@ -94,7 +104,6 @@ export const SplitPane: React.FC<SplitPaneProps> = ({
     )
     const paneCount = childArray.length
 
-    // Initialize sizes from storage or props
     const getInitialSizes = useCallback((): number[] => {
         if (storageKey) {
             const stored = localStorage.getItem(storageKey)
@@ -116,7 +125,6 @@ export const SplitPane: React.FC<SplitPaneProps> = ({
             })
         }
 
-        // Equal distribution
         return Array(paneCount).fill(100 / paneCount)
     }, [initialSizes, paneCount, storageKey])
 
@@ -130,14 +138,12 @@ export const SplitPane: React.FC<SplitPaneProps> = ({
             ? controlledCollapsed
             : internalCollapsed
 
-    // Save sizes to storage
     useEffect(() => {
         if (storageKey) {
             localStorage.setItem(storageKey, JSON.stringify(sizes))
         }
     }, [sizes, storageKey])
 
-    // Get collapsible config for each pane
     const getCollapsible = useCallback(
         (index: number): boolean => {
             if (Array.isArray(collapsible)) {
@@ -148,7 +154,6 @@ export const SplitPane: React.FC<SplitPaneProps> = ({
         [collapsible]
     )
 
-    // Handle pane collapse/expand
     const handleCollapse = useCallback(
         (index: number) => {
             const newCollapsed = [...isCollapsed]
@@ -160,17 +165,14 @@ export const SplitPane: React.FC<SplitPaneProps> = ({
 
             onCollapse?.(index, newCollapsed[index])
 
-            // Redistribute sizes when collapsing/expanding
             if (newCollapsed[index]) {
-                // Collapsing: distribute this pane's size to others
                 const collapsedSize = sizes[index]
                 const newSizes = [...sizes]
                 const nonCollapsedCount =
                     sizes.length - newCollapsed.filter(Boolean).length
 
                 newSizes[index] = 0
-                const extraPerPane =
-                    collapsedSize / (nonCollapsedCount - 1 || 1)
+                const extraPerPane = collapsedSize / (nonCollapsedCount || 1)
 
                 newSizes.forEach((_, i) => {
                     if (i !== index && !newCollapsed[i]) {
@@ -181,19 +183,16 @@ export const SplitPane: React.FC<SplitPaneProps> = ({
                 setSizes(newSizes)
                 onSizeChange?.(newSizes)
             } else {
-                // Expanding: take space from others proportionally
                 const targetSize = 100 / paneCount
                 const newSizes = [...sizes]
-                const expandingSize = targetSize
                 const nonCollapsedPanes = newSizes
                     .map((_, i) => i)
                     .filter((i) => i !== index && !newCollapsed[i])
 
-                newSizes[index] = expandingSize
+                newSizes[index] = targetSize
 
-                const totalToReduce = expandingSize
                 const reductionPerPane =
-                    totalToReduce / (nonCollapsedPanes.length || 1)
+                    targetSize / (nonCollapsedPanes.length || 1)
 
                 nonCollapsedPanes.forEach((i) => {
                     newSizes[i] = Math.max(0, newSizes[i] - reductionPerPane)
@@ -213,15 +212,14 @@ export const SplitPane: React.FC<SplitPaneProps> = ({
         ]
     )
 
-    // Start dragging
     const handleMouseDown = useCallback(
         (e: React.MouseEvent, index: number) => {
             e.preventDefault()
             setIsDragging(true)
             setDragIndex(index)
 
-            const pos = direction === 'horizontal' ? e.clientX : e.clientY
-            dragStartPos.current = pos
+            dragStartPos.current =
+                direction === 'horizontal' ? e.clientX : e.clientY
             initialPaneSizes.current = [...sizes]
 
             document.body.style.cursor =
@@ -230,7 +228,6 @@ export const SplitPane: React.FC<SplitPaneProps> = ({
         [direction, sizes]
     )
 
-    // Handle dragging
     const handleMouseMove = useCallback(
         (e: MouseEvent) => {
             if (!isDragging || dragIndex === -1 || !containerRef.current) return
@@ -242,50 +239,16 @@ export const SplitPane: React.FC<SplitPaneProps> = ({
                     : container.offsetHeight
             const currentPos =
                 direction === 'horizontal' ? e.clientX : e.clientY
-            const delta = currentPos - dragStartPos.current
-            const deltaPercent = (delta / containerSize) * 100
 
-            const newSizes = [...initialPaneSizes.current]
-            const leftIndex = dragIndex
-            const rightIndex = dragIndex + 1
-
-            // Apply min/max constraints
-            const minLeft = minSizes[leftIndex] || 50
-            const minRight = minSizes[rightIndex] || 50
-            const maxLeft = maxSizes[leftIndex] || Infinity
-            const maxRight = maxSizes[rightIndex] || Infinity
-
-            const minLeftPercent = (minLeft / containerSize) * 100
-            const minRightPercent = (minRight / containerSize) * 100
-            const maxLeftPercent = (maxLeft / containerSize) * 100
-            const maxRightPercent = (maxRight / containerSize) * 100
-
-            let newLeftSize = newSizes[leftIndex] + deltaPercent
-            let newRightSize = newSizes[rightIndex] - deltaPercent
-
-            // Enforce constraints
-            if (newLeftSize < minLeftPercent) {
-                newLeftSize = minLeftPercent
-                newRightSize =
-                    newSizes[leftIndex] + newSizes[rightIndex] - minLeftPercent
-            } else if (newLeftSize > maxLeftPercent) {
-                newLeftSize = maxLeftPercent
-                newRightSize =
-                    newSizes[leftIndex] + newSizes[rightIndex] - maxLeftPercent
-            }
-
-            if (newRightSize < minRightPercent) {
-                newRightSize = minRightPercent
-                newLeftSize =
-                    newSizes[leftIndex] + newSizes[rightIndex] - minRightPercent
-            } else if (newRightSize > maxRightPercent) {
-                newRightSize = maxRightPercent
-                newLeftSize =
-                    newSizes[leftIndex] + newSizes[rightIndex] - maxRightPercent
-            }
-
-            newSizes[leftIndex] = newLeftSize
-            newSizes[rightIndex] = newRightSize
+            const newSizes = computeResizedSizes(
+                initialPaneSizes.current,
+                dragIndex,
+                dragIndex + 1,
+                currentPos - dragStartPos.current,
+                containerSize,
+                minSizes,
+                maxSizes
+            )
 
             setSizes(newSizes)
             onSizeChange?.(newSizes)
@@ -293,7 +256,6 @@ export const SplitPane: React.FC<SplitPaneProps> = ({
         [isDragging, dragIndex, direction, minSizes, maxSizes, onSizeChange]
     )
 
-    // Stop dragging
     const handleMouseUp = useCallback(() => {
         if (isDragging) {
             setIsDragging(false)
@@ -302,16 +264,16 @@ export const SplitPane: React.FC<SplitPaneProps> = ({
         }
     }, [isDragging])
 
-    // Attach global mouse handlers
     useEffect(() => {
-        if (isDragging) {
-            document.addEventListener('mousemove', handleMouseMove)
-            document.addEventListener('mouseup', handleMouseUp)
+        if (!isDragging) return
 
-            return () => {
-                document.removeEventListener('mousemove', handleMouseMove)
-                document.removeEventListener('mouseup', handleMouseUp)
-            }
+        document.addEventListener('mousemove', handleMouseMove)
+        document.addEventListener('mouseup', handleMouseUp)
+
+        return () => {
+            document.removeEventListener('mousemove', handleMouseMove)
+            document.removeEventListener('mouseup', handleMouseUp)
+            document.body.style.cursor = ''
         }
     }, [isDragging, handleMouseMove, handleMouseUp])
 
@@ -350,61 +312,17 @@ export const SplitPane: React.FC<SplitPaneProps> = ({
                         </div>
 
                         {!isLastPane && showGutters && (
-                            <div
-                                className={classNames(
-                                    'split-pane__gutter',
-                                    isDragging &&
-                                        dragIndex === index &&
-                                        'split-pane__gutter--active'
-                                )}
-                                style={{
-                                    [direction === 'horizontal'
-                                        ? 'width'
-                                        : 'height']: `${splitterSize}px`,
-                                }}
-                                onMouseDown={(e) => handleMouseDown(e, index)}
-                            >
-                                {renderGutter ? (
-                                    renderGutter(index, direction)
-                                ) : (
-                                    <>
-                                        <div className="split-pane__gutter-line" />
-                                        {paneCollapsible && (
-                                            <button
-                                                className="split-pane__collapse-btn"
-                                                onClick={() =>
-                                                    handleCollapse(index)
-                                                }
-                                                aria-label={
-                                                    isPaneCollapsed
-                                                        ? 'Expand pane'
-                                                        : 'Collapse pane'
-                                                }
-                                            >
-                                                <svg
-                                                    width="12"
-                                                    height="12"
-                                                    viewBox="0 0 12 12"
-                                                    fill="currentColor"
-                                                >
-                                                    {direction ===
-                                                    'horizontal' ? (
-                                                        isPaneCollapsed ? (
-                                                            <path d="M4 2L8 6L4 10V2Z" />
-                                                        ) : (
-                                                            <path d="M8 2L4 6L8 10V2Z" />
-                                                        )
-                                                    ) : isPaneCollapsed ? (
-                                                        <path d="M2 4L6 8L10 4H2Z" />
-                                                    ) : (
-                                                        <path d="M2 8L6 4L10 8H2Z" />
-                                                    )}
-                                                </svg>
-                                            </button>
-                                        )}
-                                    </>
-                                )}
-                            </div>
+                            <SplitPaneGutter
+                                index={index}
+                                direction={direction}
+                                splitterSize={splitterSize}
+                                isActive={isDragging && dragIndex === index}
+                                isCollapsed={Boolean(isPaneCollapsed)}
+                                collapsible={paneCollapsible}
+                                renderGutter={renderGutter}
+                                onMouseDown={handleMouseDown}
+                                onCollapse={handleCollapse}
+                            />
                         )}
                     </React.Fragment>
                 )

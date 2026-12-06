@@ -1,7 +1,10 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import ActivityFeed, { ActivityItem, ActivityType } from './ActivityFeed'
+
+expect.extend(toHaveNoViolations)
 
 const mockActivities: ActivityItem[] = [
     {
@@ -645,6 +648,13 @@ describe('ActivityFeed', () => {
                 .closest('.activity-feed__item')
             expect(firstItem).not.toHaveAttribute('role')
             expect(firstItem).not.toHaveAttribute('tabIndex')
+        })
+
+        it('has no accessibility violations', async () => {
+            const { container } = render(
+                <ActivityFeed activities={mockActivities} />
+            )
+            expect(await axe(container)).toHaveNoViolations()
         })
     })
 })

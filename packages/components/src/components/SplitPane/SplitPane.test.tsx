@@ -1,6 +1,9 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import SplitPane, { Pane } from './SplitPane'
+
+expect.extend(toHaveNoViolations)
 
 describe('SplitPane', () => {
     it('renders without crashing', () => {
@@ -291,5 +294,37 @@ describe('SplitPane', () => {
         fireEvent.click(collapseBtn!)
 
         expect(collapseBtn).toHaveAttribute('aria-label', 'Expand pane')
+    })
+
+    it('redistributes collapsed pane size evenly across remaining panes in 3-pane layout', () => {
+        const handleSizeChange = jest.fn()
+        const { container } = render(
+            <SplitPane
+                collapsible
+                initialSizes={[20, 40, 40]}
+                onSizeChange={handleSizeChange}
+            >
+                <Pane>Pane 1</Pane>
+                <Pane>Pane 2</Pane>
+                <Pane>Pane 3</Pane>
+            </SplitPane>
+        )
+
+        const firstCollapseBtn = container.querySelector(
+            '.split-pane__collapse-btn'
+        )
+        fireEvent.click(firstCollapseBtn!)
+
+        expect(handleSizeChange).toHaveBeenCalledWith([0, 50, 50])
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <SplitPane collapsible>
+                <Pane>Left</Pane>
+                <Pane>Right</Pane>
+            </SplitPane>
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })
