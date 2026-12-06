@@ -1,6 +1,9 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import PasswordInput from './PasswordInput'
+
+expect.extend(toHaveNoViolations)
 
 describe('PasswordInput', () => {
     it('renders as type="password" by default', () => {
@@ -113,5 +116,17 @@ describe('PasswordInput', () => {
         expect(
             screen.getByRole('button', { name: 'Hide password' })
         ).toHaveAttribute('aria-pressed', 'true')
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <PasswordInput
+                label="Password"
+                helperText="At least 8 characters"
+                defaultValue="secret123"
+                showStrengthMeter
+            />
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

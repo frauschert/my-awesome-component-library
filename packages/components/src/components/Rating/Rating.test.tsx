@@ -1,7 +1,10 @@
 import React, { useState } from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import Rating from './Rating'
+
+expect.extend(toHaveNoViolations)
 
 describe('Rating', () => {
     it('renders without crashing', () => {
@@ -213,5 +216,12 @@ describe('Rating', () => {
         const { container } = render(<Rating value={0} max={5} />)
         const emptyStars = container.querySelectorAll('.rating__star--empty')
         expect(emptyStars).toHaveLength(5)
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <Rating value={3} aria-label="Product rating" />
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

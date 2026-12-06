@@ -24,7 +24,9 @@ describe('Toast UX behaviors', () => {
 
     it('auto-dismisses after duration', () => {
         setupProvider()
-        notify({ content: 'Auto', duration: 1000 })
+        act(() => {
+            notify({ content: 'Auto', duration: 1000 })
+        })
         expect(screen.getByText('Auto')).toBeInTheDocument()
         act(() => {
             jest.advanceTimersByTime(1000)
@@ -34,7 +36,9 @@ describe('Toast UX behaviors', () => {
 
     it('pauses on hover and resumes on leave', () => {
         setupProvider()
-        notify({ content: 'Hover', duration: 1000 })
+        act(() => {
+            notify({ content: 'Hover', duration: 1000 })
+        })
         const toast = screen.getByText('Hover').closest('.toast') as HTMLElement
         expect(toast).toBeInTheDocument()
 
@@ -60,7 +64,9 @@ describe('Toast UX behaviors', () => {
 
     it('click-to-dismiss removes the toast', () => {
         setupProvider()
-        notify({ content: 'Click me', duration: -1 })
+        act(() => {
+            notify({ content: 'Click me', duration: -1 })
+        })
         const toast = screen
             .getByText('Click me')
             .closest('.toast') as HTMLElement
@@ -70,8 +76,10 @@ describe('Toast UX behaviors', () => {
 
     it('Escape dismisses the most recent toast when enabled', () => {
         setupProvider({ dismissOnEscape: true })
-        notify({ content: 'First', duration: -1 })
-        notify({ content: 'Second', duration: -1 })
+        act(() => {
+            notify({ content: 'First', duration: -1 })
+            notify({ content: 'Second', duration: -1 })
+        })
         expect(screen.getByText('First')).toBeInTheDocument()
         expect(screen.getByText('Second')).toBeInTheDocument()
 
@@ -87,9 +95,11 @@ describe('Toast UX behaviors', () => {
 
     it('limits visible toasts with maxVisible while preserving latest', () => {
         setupProvider({ maxVisible: 2 })
-        notify({ content: 'One', duration: -1 })
-        notify({ content: 'Two', duration: -1 })
-        notify({ content: 'Three', duration: -1 })
+        act(() => {
+            notify({ content: 'One', duration: -1 })
+            notify({ content: 'Two', duration: -1 })
+            notify({ content: 'Three', duration: -1 })
+        })
         // Only last two visible
         expect(screen.queryByText('One')).not.toBeInTheDocument()
         expect(screen.getByText('Two')).toBeInTheDocument()

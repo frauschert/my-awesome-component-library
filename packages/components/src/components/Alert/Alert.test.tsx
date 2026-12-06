@@ -1,7 +1,10 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import Alert from './Alert'
+
+expect.extend(toHaveNoViolations)
 
 describe('Alert', () => {
     it('renders with children', () => {
@@ -123,5 +126,14 @@ describe('Alert', () => {
         const alert = screen.getByRole('status')
         expect(alert).toHaveAttribute('aria-live', 'polite')
         expect(alert).toHaveAttribute('aria-atomic', 'true')
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <Alert variant="info" title="Notice" dismissible>
+                Alert content
+            </Alert>
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

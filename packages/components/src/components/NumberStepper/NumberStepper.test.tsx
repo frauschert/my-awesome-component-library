@@ -1,7 +1,10 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import NumberStepper from './NumberStepper'
+
+expect.extend(toHaveNoViolations)
 
 describe('NumberStepper', () => {
     it('renders with default value', () => {
@@ -136,5 +139,12 @@ describe('NumberStepper', () => {
         await user.clear(input)
         await user.type(input, '42')
         expect(onChange).toHaveBeenLastCalledWith(42)
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <NumberStepper label="Quantity" defaultValue={2} min={0} max={10} />
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

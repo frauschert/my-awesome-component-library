@@ -1,7 +1,10 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import OTPInput from './OTPInput'
+
+expect.extend(toHaveNoViolations)
 
 describe('OTPInput', () => {
     it('renders correct number of fields', () => {
@@ -183,5 +186,12 @@ describe('OTPInput', () => {
         render(<OTPInput length={4} />)
         expect(screen.getByLabelText('Digit 1 of 4')).toBeInTheDocument()
         expect(screen.getByLabelText('Digit 4 of 4')).toBeInTheDocument()
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <OTPInput length={4} defaultValue="12" />
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

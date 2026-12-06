@@ -1,6 +1,9 @@
 import React, { useState } from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import RangeInput from './RangeInput'
+
+expect.extend(toHaveNoViolations)
 
 describe('RangeInput', () => {
     describe('Basic Rendering', () => {
@@ -480,5 +483,12 @@ describe('RangeInput', () => {
 
             expect(firstRender).toBe(secondRender)
         })
+    })
+
+    test('has no accessibility violations', async () => {
+        const { container } = render(
+            <RangeInput label="Volume" min={0} max={100} defaultValue={50} />
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

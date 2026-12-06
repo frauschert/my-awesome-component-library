@@ -1,8 +1,11 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import Breadcrumb from './Breadcrumb'
 import type { BreadcrumbItem } from './Breadcrumb'
+
+expect.extend(toHaveNoViolations)
 
 describe('Breadcrumb', () => {
     const basicItems: BreadcrumbItem[] = [
@@ -115,5 +118,10 @@ describe('Breadcrumb', () => {
 
         const list = nav.querySelector('ol')
         expect(list).toBeInTheDocument()
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(<Breadcrumb items={basicItems} />)
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

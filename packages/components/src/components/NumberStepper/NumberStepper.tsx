@@ -1,4 +1,10 @@
-import React, { forwardRef, useCallback, useRef, useState } from 'react'
+import React, {
+    forwardRef,
+    useCallback,
+    useId,
+    useRef,
+    useState,
+} from 'react'
 import { classNames } from '../../utility/classnames'
 import './NumberStepper.scss'
 
@@ -85,6 +91,8 @@ const NumberStepper = forwardRef<HTMLInputElement, NumberStepperProps>(
         },
         ref
     ) => {
+        const generatedId = useId()
+        const inputId = id ?? generatedId
         const isControlled = controlledValue !== undefined
         const [internalValue, setInternalValue] = useState(
             clamp(defaultValue, min, max)
@@ -145,7 +153,7 @@ const NumberStepper = forwardRef<HTMLInputElement, NumberStepperProps>(
                 )}
             >
                 {label && (
-                    <label className="number-stepper__label" htmlFor={id}>
+                    <label className="number-stepper__label" htmlFor={inputId}>
                         {label}
                     </label>
                 )}
@@ -174,7 +182,7 @@ const NumberStepper = forwardRef<HTMLInputElement, NumberStepperProps>(
                         type="text"
                         inputMode="numeric"
                         role="spinbutton"
-                        id={id}
+                        id={inputId}
                         className="number-stepper__input"
                         value={currentValue}
                         onChange={handleInputChange}

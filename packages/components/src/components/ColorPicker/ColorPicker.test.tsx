@@ -1,7 +1,10 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import { ColorPicker } from './ColorPicker'
+
+expect.extend(toHaveNoViolations)
 
 describe('ColorPicker', () => {
     it('renders with label', () => {
@@ -234,5 +237,16 @@ describe('ColorPicker', () => {
         render(<ColorPicker value="#ff0000" />)
         const input = screen.getByLabelText('Color value') as HTMLInputElement
         expect(input.maxLength).toBe(7)
+    })
+
+    it('has no accessibility violations', async () => {
+        const user = userEvent.setup()
+        const { container } = render(
+            <ColorPicker label="Brand color" value="#ff0000" />
+        )
+        expect(await axe(container)).toHaveNoViolations()
+
+        await user.click(screen.getByLabelText('Open color picker'))
+        expect(await axe(container)).toHaveNoViolations()
     })
 })
