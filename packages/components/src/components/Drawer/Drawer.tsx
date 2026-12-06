@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react'
-import { createPortal } from 'react-dom'
+import Portal from '../Portal'
 import { classNames } from '../../utility/classnames'
 import { useFocusTrap, useScrollLock } from '@frauschert/react-hooks'
 import './Drawer.scss'
@@ -124,7 +124,7 @@ export const Drawer: React.FC<DrawerProps> = ({
         </div>
     )
 
-    return createPortal(content, document.body)
+    return <Portal wrapperId="drawer-portal">{content}</Portal>
 }
 
 export default Drawer

@@ -1,6 +1,7 @@
 import './contextmenu.scss'
-import React from 'react'
-import { createPortal } from 'react-dom'
+import React, { useMemo } from 'react'
+import { useOnClickOutside } from '@frauschert/react-hooks'
+import Portal from '../Portal'
 import type { MenuEntry } from './types'
 import { ContextMenuEntry } from './MenuEntry'
 import { ContextMenuContext } from './ContextMenuContext'
@@ -75,25 +76,10 @@ export function ContextMenuProvider({
     }, [menuVisible, isPositioned, position.left, position.top])
 
     // Outside click detection
-    React.useEffect(() => {
-        const handleClickOutside = (e: MouseEvent) => {
-            if (
-                menuVisible &&
-                menuRef.current &&
-                !menuRef.current.contains(e.target as Node) &&
-                containerRef.current &&
-                !containerRef.current.contains(e.target as Node)
-            ) {
-                hideMenu()
-            }
-        }
-
-        if (menuVisible) {
-            document.addEventListener('mousedown', handleClickOutside)
-            return () =>
-                document.removeEventListener('mousedown', handleClickOutside)
-        }
-    }, [menuVisible])
+    const outsideClickRefs = useMemo(() => [menuRef, containerRef], [])
+    useOnClickOutside(outsideClickRefs, () => {
+        if (menuVisible) hideMenu()
+    })
 
     // Keyboard navigation
     const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -140,8 +126,8 @@ export function ContextMenuProvider({
             >
                 {children}
             </div>
-            {menuVisible &&
-                createPortal(
+            {menuVisible && (
+                <Portal wrapperId="context-menu-portal">
                     <ul
                         ref={menuRef}
                         className="contextmenu"
@@ -161,9 +147,9 @@ export function ContextMenuProvider({
                                 index={index}
                             />
                         ))}
-                    </ul>,
-                    document.body
-                )}
+                    </ul>
+                </Portal>
+            )}
         </ContextMenuContext.Provider>
     )
 }

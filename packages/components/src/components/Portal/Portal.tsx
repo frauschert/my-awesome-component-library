@@ -18,7 +18,10 @@ export default function Portal({
     wrapperId = 'react-portal-wrapper',
 }: PortalProps): React.ReactPortal | null {
     const createdRef = useRef(false)
-    const [wrapperElement] = useState<HTMLElement>(() => {
+    const [wrapperElement] = useState<HTMLElement | null>(() => {
+        if (typeof document === 'undefined') {
+            return null
+        }
         let element = document.getElementById(wrapperId) as HTMLElement | null
         if (!element) {
             createdRef.current = true
@@ -27,14 +30,22 @@ export default function Portal({
         return element
     })
 
-    // Cleanup if we created the element
+    // Cleanup if we created the element and no other portal still renders into it
     useEffect(() => {
         return () => {
-            if (createdRef.current && wrapperElement?.parentNode) {
+            if (
+                createdRef.current &&
+                wrapperElement?.parentNode &&
+                wrapperElement.childElementCount === 0
+            ) {
                 wrapperElement.parentNode.removeChild(wrapperElement)
             }
         }
     }, [wrapperElement])
+
+    if (!wrapperElement) {
+        return null
+    }
 
     return createPortal(children, wrapperElement)
 }

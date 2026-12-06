@@ -1,4 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react'
+import React, { useState, useRef } from 'react'
+import { useOnClickOutside } from '@frauschert/react-hooks'
 import './navbar.scss'
 import { classNames } from '../../utility/classnames'
 
@@ -99,20 +100,9 @@ export const NavBar: React.FC<NavBarProps> = ({
     }
 
     // Close dropdown when clicking outside
-    useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (
-                navRef.current &&
-                !navRef.current.contains(event.target as Node)
-            ) {
-                setOpenDropdownId(null)
-            }
-        }
-
-        document.addEventListener('mousedown', handleClickOutside)
-        return () =>
-            document.removeEventListener('mousedown', handleClickOutside)
-    }, [])
+    useOnClickOutside(navRef, () => {
+        setOpenDropdownId(null)
+    })
 
     const renderNavItem = (item: NavBarItem, isNested = false) => {
         const hasDropdown = item.items && item.items.length > 0

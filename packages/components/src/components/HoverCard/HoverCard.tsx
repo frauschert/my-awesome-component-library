@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
-import ReactDOM from 'react-dom'
+import Portal from '../Portal'
 import { classNames } from '../../utility/classnames'
 import {
     FloatingPlacement,
@@ -209,7 +209,9 @@ function HoverCard({
             >
                 {children}
             </div>
-            {cardContent && ReactDOM.createPortal(cardContent, document.body)}
+            {cardContent && (
+                <Portal wrapperId="hover-card-portal">{cardContent}</Portal>
+            )}
         </>
     )
 }

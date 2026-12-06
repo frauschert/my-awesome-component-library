@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import ReactDOM from 'react-dom'
+import Portal from '../Portal'
 import './command-palette.scss'
 import { classNames } from '../../utility/classnames'
 
@@ -369,7 +369,7 @@ const CommandPalette = ({
     )
 
     if (!isOpen) return null
-    return ReactDOM.createPortal(renderList(), document.body)
+    return <Portal wrapperId="command-palette-portal">{renderList()}</Portal>
 }
 
 export default CommandPalette

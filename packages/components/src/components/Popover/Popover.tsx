@@ -1,5 +1,6 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react'
-import ReactDOM from 'react-dom'
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
+import { useOnClickOutside } from '@frauschert/react-hooks'
+import Portal from '../Portal'
 import { classNames } from '../../utility/classnames'
 import {
     FloatingPlacement,
@@ -153,23 +154,12 @@ function Popover({
     }, [isOpen, calculatePosition])
 
     // Handle click outside
-    useEffect(() => {
-        if (!isOpen || !closeOnClickOutside || trigger === 'hover') return
-
-        const handleClickOutside = (e: MouseEvent) => {
-            if (
-                triggerRef.current?.contains(e.target as Node) ||
-                popoverRef.current?.contains(e.target as Node)
-            ) {
-                return
-            }
+    const outsideClickRefs = useMemo(() => [triggerRef, popoverRef], [])
+    useOnClickOutside(outsideClickRefs, () => {
+        if (isOpen && closeOnClickOutside && trigger !== 'hover') {
             setOpen(false)
         }
-
-        document.addEventListener('mousedown', handleClickOutside)
-        return () =>
-            document.removeEventListener('mousedown', handleClickOutside)
-    }, [isOpen, closeOnClickOutside, trigger, setOpen])
+    })
 
     // Handle escape key
     useEffect(() => {
@@ -280,8 +270,9 @@ function Popover({
             <div ref={triggerRef} {...triggerProps}>
                 {children}
             </div>
-            {popoverContent &&
-                ReactDOM.createPortal(popoverContent, document.body)}
+            {popoverContent && (
+                <Portal wrapperId="popover-portal">{popoverContent}</Portal>
+            )}
         </>
     )
 }
