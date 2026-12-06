@@ -174,7 +174,7 @@ export const NavBar: React.FC<NavBarProps> = ({
                     </button>
                 )}
                 {hasDropdown && isOpen && (
-                    <ul className="navbar__dropdown" role="menu">
+                    <ul className="navbar__dropdown">
                         {item.items?.map((nestedItem) =>
                             renderNavItem(nestedItem, true)
                         )}
@@ -220,7 +220,7 @@ export const NavBar: React.FC<NavBarProps> = ({
 
                 <div className="navbar__content">
                     {items.length > 0 && (
-                        <ul className="navbar__items" role="menubar">
+                        <ul className="navbar__items">
                             {items.map((item) => renderNavItem(item))}
                         </ul>
                     )}

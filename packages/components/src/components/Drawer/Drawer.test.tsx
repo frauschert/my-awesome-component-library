@@ -1,7 +1,10 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import { Drawer } from './Drawer'
+
+expect.extend(toHaveNoViolations)
 
 describe('Drawer', () => {
     const defaultProps = {
@@ -157,5 +160,11 @@ describe('Drawer', () => {
         const dialog = screen.getByRole('dialog')
 
         expect(dialog).toHaveAttribute('aria-label', 'Drawer')
+    })
+
+    it('has no accessibility violations', async () => {
+        render(<Drawer {...defaultProps} title="Settings" />)
+        const dialog = screen.getByRole('dialog')
+        expect(await axe(dialog)).toHaveNoViolations()
     })
 })

@@ -1,7 +1,10 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import { RadioGroup, RadioOption } from './RadioGroup'
+
+expect.extend(toHaveNoViolations)
 
 const mockOptions: RadioOption[] = [
     { value: 'option1', label: 'Option 1' },
@@ -272,5 +275,18 @@ describe('RadioGroup', () => {
         expect(
             container.querySelector('.radio-group--error')
         ).toBeInTheDocument()
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <RadioGroup
+                name="choice"
+                label="Choose an option"
+                options={mockOptions}
+                value="option1"
+                onChange={() => {}}
+            />
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

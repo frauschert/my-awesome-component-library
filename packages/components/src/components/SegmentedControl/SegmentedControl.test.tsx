@@ -1,6 +1,9 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import SegmentedControl from './SegmentedControl'
+
+expect.extend(toHaveNoViolations)
 
 const items = [
     { value: 'day', label: 'Day' },
@@ -179,5 +182,16 @@ describe('SegmentedControl', () => {
             'tabindex',
             '-1'
         )
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <SegmentedControl
+                items={items}
+                defaultValue="day"
+                aria-label="Timeframe"
+            />
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

@@ -1,6 +1,9 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import NavBar, { NavBarItem } from './NavBar'
+
+expect.extend(toHaveNoViolations)
 
 describe('NavBar', () => {
     const basicItems: NavBarItem[] = [
@@ -312,9 +315,9 @@ describe('NavBar', () => {
             ).toBeInTheDocument()
         })
 
-        it('should have menubar role on items list', () => {
+        it('should render navigation items as a semantic list', () => {
             render(<NavBar items={basicItems} />)
-            expect(screen.getByRole('menubar')).toBeInTheDocument()
+            expect(screen.getByRole('list')).toBeInTheDocument()
         })
     })
 
@@ -334,5 +337,17 @@ describe('NavBar', () => {
                 screen.getByRole('button', { name: 'Action' })
             ).toBeInTheDocument()
         })
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <NavBar
+                brand={<strong>MyApp</strong>}
+                items={basicItems}
+                activeId="home"
+                actions={<button type="button">Login</button>}
+            />
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

@@ -1,7 +1,10 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import Checkbox from './Checkbox'
+
+expect.extend(toHaveNoViolations)
 
 describe('Checkbox', () => {
     it('renders without crashing', () => {
@@ -155,5 +158,12 @@ describe('Checkbox', () => {
         const checkbox = screen.getByRole('checkbox')
         expect(checkbox).toHaveAttribute('name', 'accept')
         expect(checkbox).toHaveAttribute('value', 'yes')
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(
+            <Checkbox label="Accept terms" helperText="Required to continue" />
+        )
+        expect(await axe(container)).toHaveNoViolations()
     })
 })

@@ -1,7 +1,10 @@
 import React, { useState } from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { axe, toHaveNoViolations } from 'jest-axe'
 import Switch from './Switch'
+
+expect.extend(toHaveNoViolations)
 
 describe('Switch', () => {
     it('renders without crashing', () => {
@@ -162,5 +165,10 @@ describe('Switch', () => {
         await user.keyboard(' ')
 
         expect(handleChange).toHaveBeenCalled()
+    })
+
+    it('has no accessibility violations', async () => {
+        const { container } = render(<Switch label="Enable notifications" />)
+        expect(await axe(container)).toHaveNoViolations()
     })
 })
