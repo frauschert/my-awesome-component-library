@@ -1,4 +1,5 @@
 import React, { useState, useRef, useCallback } from 'react'
+import { useOnClickOutside } from '@frauschert/react-hooks'
 import { classNames } from '../../utility/classnames'
 import Portal from '../Portal'
 import './splitbutton.scss'
@@ -73,23 +74,9 @@ const SplitButton: React.FC<SplitButtonProps> = ({
         }
     }, [])
 
-    const handleClickOutside = useCallback((event: MouseEvent) => {
-        if (
-            dropdownRef.current &&
-            !dropdownRef.current.contains(event.target as Node)
-        ) {
-            setIsOpen(false)
-        }
-    }, [])
-
-    React.useEffect(() => {
-        if (isOpen) {
-            document.addEventListener('mousedown', handleClickOutside)
-            return () => {
-                document.removeEventListener('mousedown', handleClickOutside)
-            }
-        }
-    }, [isOpen, handleClickOutside])
+    useOnClickOutside(dropdownRef, () => {
+        if (isOpen) setIsOpen(false)
+    })
 
     React.useEffect(() => {
         if (isOpen && menuRef.current && triggerRef.current) {

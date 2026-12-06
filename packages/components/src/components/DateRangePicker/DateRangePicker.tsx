@@ -1,4 +1,5 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react'
+import React, { useState, useRef, useCallback } from 'react'
+import { useOnClickOutside } from '@frauschert/react-hooks'
 import { classNames } from '../../utility/classnames'
 import {
     CalendarDateFormat,
@@ -82,20 +83,9 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
         1
     )
 
-    useEffect(() => {
-        if (!isOpen) return
-        const handleClickOutside = (e: MouseEvent) => {
-            if (
-                containerRef.current &&
-                !containerRef.current.contains(e.target as Node)
-            ) {
-                setIsOpen(false)
-            }
-        }
-        document.addEventListener('mousedown', handleClickOutside)
-        return () =>
-            document.removeEventListener('mousedown', handleClickOutside)
-    }, [isOpen])
+    useOnClickOutside(containerRef, () => {
+        if (isOpen) setIsOpen(false)
+    })
 
     const setRange = useCallback(
         (r: DateRange) => {

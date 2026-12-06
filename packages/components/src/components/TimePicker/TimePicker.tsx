@@ -1,4 +1,5 @@
 import React, { forwardRef, useCallback, useRef, useState } from 'react'
+import { useOnClickOutside } from '@frauschert/react-hooks'
 import { classNames } from '../../utility/classnames'
 import './TimePicker.scss'
 
@@ -126,20 +127,9 @@ const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
         )
 
         // Close on outside click
-        React.useEffect(() => {
-            if (!isOpen) return
-            const handleClickOutside = (e: MouseEvent) => {
-                if (
-                    containerRef.current &&
-                    !containerRef.current.contains(e.target as Node)
-                ) {
-                    setIsOpen(false)
-                }
-            }
-            document.addEventListener('mousedown', handleClickOutside)
-            return () =>
-                document.removeEventListener('mousedown', handleClickOutside)
-        }, [isOpen])
+        useOnClickOutside(containerRef, () => {
+            if (isOpen) setIsOpen(false)
+        })
 
         // Generate hour options
         const hours = Array.from(

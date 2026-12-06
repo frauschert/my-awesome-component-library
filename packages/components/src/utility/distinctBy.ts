@@ -45,7 +45,7 @@ export default function distinctBy<T, K>(
     const getSelectorValue =
         typeof selector === 'function'
             ? (selector as (item: T) => K)
-            : (item: T) => (item as any)[selector] as K
+            : (item: T) => (item as Record<PropertyKey, unknown>)[selector] as K
 
     for (const item of list) {
         const key = getSelectorValue(item)

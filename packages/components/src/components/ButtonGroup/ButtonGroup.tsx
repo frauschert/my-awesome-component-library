@@ -10,7 +10,7 @@ export type ButtonGroupSelectionMode = 'single' | 'multiple' | 'none'
 export interface ButtonGroupButton {
     id: string
     label: string
-    value?: any
+    value?: unknown
     icon?: React.ReactNode
     disabled?: boolean
     tooltip?: string

@@ -1,4 +1,5 @@
 import React, { forwardRef, useId } from 'react'
+import { useOnClickOutside } from '@frauschert/react-hooks'
 import './Autocomplete.scss'
 import { classNames } from '../../utility/classnames'
 
@@ -134,20 +135,12 @@ const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
         }
 
         // Close on outside click
-        React.useEffect(() => {
-            const handleClickOutside = (e: MouseEvent) => {
-                if (
-                    containerRef.current &&
-                    !containerRef.current.contains(e.target as Node)
-                ) {
-                    setOpen(false)
-                    setActiveIndex(-1)
-                }
+        useOnClickOutside(containerRef, () => {
+            if (open) {
+                setOpen(false)
+                setActiveIndex(-1)
             }
-            document.addEventListener('mousedown', handleClickOutside)
-            return () =>
-                document.removeEventListener('mousedown', handleClickOutside)
-        }, [])
+        })
 
         const enabledOptions = filteredOptions.filter((o) => !o.disabled)
         const activeOptionId =

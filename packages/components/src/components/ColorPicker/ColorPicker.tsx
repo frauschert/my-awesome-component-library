@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react'
+import { useOnClickOutside } from '@frauschert/react-hooks'
 import { classNames } from '../../utility/classnames'
 import './ColorPicker.scss'
 
@@ -76,22 +77,9 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
         setInputValue(value)
     }, [value])
 
-    useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (
-                containerRef.current &&
-                !containerRef.current.contains(event.target as Node)
-            ) {
-                setIsOpen(false)
-            }
-        }
-
-        if (isOpen) {
-            document.addEventListener('mousedown', handleClickOutside)
-            return () =>
-                document.removeEventListener('mousedown', handleClickOutside)
-        }
-    }, [isOpen])
+    useOnClickOutside(containerRef, () => {
+        if (isOpen) setIsOpen(false)
+    })
 
     const handleColorChange = (color: string) => {
         setInputValue(color)

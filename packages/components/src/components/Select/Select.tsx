@@ -1,4 +1,5 @@
-import React, { useRef, useState, useEffect } from 'react'
+import React, { useRef, useState, useEffect, useMemo } from 'react'
+import { useOnClickOutside } from '@frauschert/react-hooks'
 import { SelectDropdown } from './SelectDropdown'
 import type {
     SelectOption,
@@ -130,23 +131,10 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
             }
         }, [isOpen, searchable])
 
-        useEffect(() => {
-            const handleClickOutside = (event: MouseEvent) => {
-                if (
-                    isOpen &&
-                    containerRef.current &&
-                    !containerRef.current.contains(event.target as Node) &&
-                    dropdownRef.current &&
-                    !dropdownRef.current.contains(event.target as Node)
-                ) {
-                    setIsOpen(false)
-                }
-            }
-
-            document.addEventListener('mousedown', handleClickOutside)
-            return () =>
-                document.removeEventListener('mousedown', handleClickOutside)
-        }, [isOpen])
+        const outsideClickRefs = useMemo(() => [containerRef, dropdownRef], [])
+        useOnClickOutside(outsideClickRefs, () => {
+            if (isOpen) setIsOpen(false)
+        })
 
         const handleKeyDown = (e: React.KeyboardEvent) => {
             if (disabled) return

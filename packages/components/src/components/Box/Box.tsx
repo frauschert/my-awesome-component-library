@@ -58,6 +58,7 @@ type BoxComponent = {
     <T extends React.ElementType = 'div'>(
         props: BoxProps<T>
     ): React.ReactElement | null
+    displayName?: string
 }
 
 const BoxInner = <T extends React.ElementType = 'div'>(
@@ -75,7 +76,7 @@ const BoxInner = <T extends React.ElementType = 'div'>(
 // Wrap in non-generic forwardRef and cast to the callable BoxComponent signature
 const _Box = forwardRef(BoxInner as any) as unknown as BoxComponent
 const Box = _Box
-;(Box as any).displayName = 'Box'
+Box.displayName = 'Box'
 
 export default Box
 export { Box }

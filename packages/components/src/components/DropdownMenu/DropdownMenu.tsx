@@ -187,7 +187,7 @@ const DropdownMenu = <T,>({
             : items
 
     // Type guard for React elements
-    const isReactElement = (element: any): element is React.ReactElement => {
+    const isReactElement = (element: unknown): element is React.ReactElement => {
         return React.isValidElement(element)
     }
 

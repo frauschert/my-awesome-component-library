@@ -1,11 +1,15 @@
-export default function zip<T extends readonly any[][]>(
+type ZippedTuple<T extends readonly (readonly unknown[])[]> = {
+    [K in keyof T]: T[K] extends readonly (infer U)[] ? U : never
+}
+
+export default function zip<T extends readonly (readonly unknown[])[]>(
     ...arrays: T
-): { [K in keyof T]: T[K] extends (infer U)[] ? U : never }[] {
+): ZippedTuple<T>[] {
     if (arrays.length === 0) return []
     const length = Math.min(...arrays.map((arr) => arr.length))
-    const result: any[] = []
+    const result: ZippedTuple<T>[] = []
     for (let i = 0; i < length; i++) {
-        result.push(arrays.map((arr) => arr[i]))
+        result.push(arrays.map((arr) => arr[i]) as ZippedTuple<T>)
     }
     return result
 }
