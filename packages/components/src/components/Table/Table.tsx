@@ -1,6 +1,8 @@
-﻿import React, { useState, useMemo, useCallback } from 'react'
+import React, { useState, useMemo, useCallback } from 'react'
 import TableHeader from './TableHeader'
 import TableRows from './TableRows'
+import { TableToolbar } from './TableToolbar'
+import { TablePagination } from './TablePagination'
 import { SortConfig, TableProps, PaginationConfig } from './types'
 import { classNames } from '../../utility/classnames'
 import { useTheme } from '../Theme'
@@ -72,7 +74,6 @@ function Table<T, K extends keyof T>({
 }: TableProps<T, K>) {
     const [{ theme }] = useTheme()
 
-    // Internal state for uncontrolled mode
     const [internalSortConfig, setInternalSortConfig] = useState<
         SortConfig<T, K>
     >({
@@ -93,14 +94,12 @@ function Table<T, K extends keyof T>({
             totalRows: 0,
         })
 
-    // Use external or internal state
     const sortConfig = externalSortConfig ?? internalSortConfig
     const searchString = externalSearchString ?? internalSearchString
     const selectedRows = externalSelectedRows ?? internalSelectedRows
     const expandedRows = internalExpandedRows
     const pagination = externalPagination ?? internalPagination
 
-    // Handle sort
     const handleSortChange = useCallback(
         (key: K) => {
             if (!sortable) return
@@ -130,7 +129,6 @@ function Table<T, K extends keyof T>({
         [sortable, sortConfig, onSortChange]
     )
 
-    // Handle search
     const handleSearchChange = useCallback(
         (event: React.ChangeEvent<HTMLInputElement>) => {
             const value = event.target.value
@@ -138,7 +136,6 @@ function Table<T, K extends keyof T>({
                 onSearchChange(value)
             } else {
                 setInternalSearchString(value)
-                // Reset to page 1 on search
                 if (!externalPagination) {
                     setInternalPagination((prev) => ({ ...prev, page: 1 }))
                 }
@@ -147,7 +144,6 @@ function Table<T, K extends keyof T>({
         [onSearchChange, externalPagination]
     )
 
-    // Handle row selection
     const handleRowSelect = useCallback(
         (id: string | number) => {
             let newSelection: Array<string | number>
@@ -171,7 +167,6 @@ function Table<T, K extends keyof T>({
         [selectionMode, selectedRows, onSelectionChange]
     )
 
-    // Handle select all
     const handleSelectAll = useCallback(() => {
         if (selectionMode !== 'multiple') return
 
@@ -188,7 +183,6 @@ function Table<T, K extends keyof T>({
         }
     }, [selectionMode, rowDefinitions, selectedRows, onSelectionChange])
 
-    // Handle expand toggle
     const handleExpandToggle = useCallback(
         (id: string | number) => {
             const newExpanded = expandedRows.includes(id)
@@ -196,14 +190,11 @@ function Table<T, K extends keyof T>({
                 : [...expandedRows, id]
 
             setInternalExpandedRows(newExpanded)
-            if (onExpandChange) {
-                onExpandChange(newExpanded)
-            }
+            onExpandChange?.(newExpanded)
         },
         [expandedRows, onExpandChange]
     )
 
-    // Handle pagination
     const handlePageChange = useCallback(
         (newPage: number) => {
             const newConfig = { ...pagination, page: newPage }
@@ -229,44 +220,32 @@ function Table<T, K extends keyof T>({
         [pagination, onPaginationChange]
     )
 
-    // Process data: search -> sort -> paginate
-    const processedData = useMemo(() => {
+    // Pure data pipeline: search -> sort (no setState during render)
+    const filteredAndSortedData = useMemo(() => {
         let data = rowDefinitions
 
-        // Search
         if (searchString && searchable) {
             data = tableSearch(data, columnDefinitions, searchString)
         }
 
-        // Sort
         if (sortConfig.sortKey && sortConfig.sortDirection) {
             data = tableSort(data, sortConfig.sortKey, sortConfig.sortDirection)
         }
 
-        // Update total rows for pagination
-        const totalRows = data.length
-        if (!externalPagination && internalPagination.totalRows !== totalRows) {
-            setInternalPagination((prev) => ({ ...prev, totalRows }))
-        }
-
-        // Paginate
-        if (externalPagination || pagination.pageSize > 0) {
-            data = paginateRows(data, pagination)
-        }
-
         return data
-    }, [
-        rowDefinitions,
-        searchString,
-        searchable,
-        columnDefinitions,
-        sortConfig,
-        pagination,
-        externalPagination,
-        internalPagination.totalRows,
-    ])
+    }, [rowDefinitions, searchString, searchable, columnDefinitions, sortConfig])
 
-    // Calculate selection state
+    const totalRows = externalPagination
+        ? externalPagination.totalRows
+        : filteredAndSortedData.length
+
+    const processedData = useMemo(() => {
+        if (externalPagination || pagination.pageSize > 0) {
+            return paginateRows(filteredAndSortedData, pagination)
+        }
+        return filteredAndSortedData
+    }, [filteredAndSortedData, externalPagination, pagination])
+
     const selectableRows = rowDefinitions.filter((row) => !row.disabled)
     const allSelected =
         selectionMode === 'multiple' &&
@@ -275,23 +254,17 @@ function Table<T, K extends keyof T>({
     const someSelected =
         selectionMode === 'multiple' && selectedRows.length > 0 && !allSelected
 
-    // Bulk actions
     const selectedRowData = rowDefinitions.filter((row) =>
         selectedRows.includes(row.id)
     )
-    const hasBulkActions =
+    const hasBulkActions = Boolean(
         bulkActions && bulkActions.length > 0 && selectedRows.length > 0
-
-    // Pagination info
-    const totalPages = getTotalPages(
-        externalPagination
-            ? externalPagination.totalRows
-            : internalPagination.totalRows,
-        pagination.pageSize
     )
+
+    const totalPages = getTotalPages(totalRows, pagination.pageSize)
     const pageRange = getPageRange(pagination.page, totalPages)
     const showPagination =
-        externalPagination || internalPagination.totalRows > pagination.pageSize
+        Boolean(externalPagination) || totalRows > pagination.pageSize
 
     return (
         <div
@@ -308,63 +281,23 @@ function Table<T, K extends keyof T>({
             aria-label={ariaLabel}
             aria-describedby={ariaDescribedBy}
         >
-            {/* Search and Bulk Actions Bar */}
-            {(searchable || hasBulkActions) && (
-                <div className="table-toolbar">
-                    {searchable && (
-                        <div className="table-search">
-                            <input
-                                id="table-search"
-                                type="text"
-                                className="table-search__input"
-                                placeholder={searchPlaceholder}
-                                value={searchString}
-                                onChange={handleSearchChange}
-                                aria-label="Search table"
-                            />
-                        </div>
-                    )}
+            <TableToolbar
+                searchable={searchable}
+                searchPlaceholder={searchPlaceholder}
+                searchString={searchString}
+                onSearchChange={handleSearchChange}
+                hasBulkActions={hasBulkActions}
+                selectedCount={selectedRows.length}
+                selectedRowData={selectedRowData}
+                bulkActions={bulkActions}
+            />
 
-                    {hasBulkActions && (
-                        <div className="table-bulk-actions">
-                            <span className="table-bulk-actions__count">
-                                {selectedRows.length} selected
-                            </span>
-                            {bulkActions?.map((action, index) => {
-                                const disabled =
-                                    action.disabled?.(selectedRowData) ?? false
-                                return (
-                                    <button
-                                        key={index}
-                                        className="table-bulk-actions__button"
-                                        onClick={() =>
-                                            action.onClick(selectedRowData)
-                                        }
-                                        disabled={disabled}
-                                        aria-label={action.label}
-                                    >
-                                        {action.icon && (
-                                            <span className="table-bulk-actions__icon">
-                                                {action.icon}
-                                            </span>
-                                        )}
-                                        {action.label}
-                                    </button>
-                                )
-                            })}
-                        </div>
-                    )}
-                </div>
-            )}
-
-            {/* Error State */}
             {error && (
                 <div className="table-error" role="alert">
                     {error}
                 </div>
             )}
 
-            {/* Loading State */}
             {loading && (
                 <div className="table-loading" role="status" aria-live="polite">
                     <div className="table-loading__spinner" />
@@ -372,7 +305,6 @@ function Table<T, K extends keyof T>({
                 </div>
             )}
 
-            {/* Table */}
             {!loading && !error && (
                 <>
                     {processedData.length === 0 ? (
@@ -429,96 +361,18 @@ function Table<T, K extends keyof T>({
                 </>
             )}
 
-            {/* Pagination */}
             {showPagination &&
                 !loading &&
                 !error &&
                 processedData.length > 0 && (
-                    <div
-                        className="table-pagination"
-                        role="navigation"
-                        aria-label="Pagination"
-                    >
-                        <div className="table-pagination__info">
-                            Showing{' '}
-                            {(pagination.page - 1) * pagination.pageSize + 1} to{' '}
-                            {Math.min(
-                                pagination.page * pagination.pageSize,
-                                externalPagination
-                                    ? externalPagination.totalRows
-                                    : internalPagination.totalRows
-                            )}{' '}
-                            of{' '}
-                            {externalPagination
-                                ? externalPagination.totalRows
-                                : internalPagination.totalRows}{' '}
-                            rows
-                        </div>
-
-                        <div className="table-pagination__controls">
-                            <button
-                                className="table-pagination__button"
-                                onClick={() =>
-                                    handlePageChange(pagination.page - 1)
-                                }
-                                disabled={pagination.page === 1}
-                                aria-label="Previous page"
-                            >
-                                Previous
-                            </button>
-
-                            {pageRange.map((page) => (
-                                <button
-                                    key={page}
-                                    className={classNames(
-                                        'table-pagination__button',
-                                        {
-                                            'table-pagination__button--active':
-                                                page === pagination.page,
-                                        }
-                                    )}
-                                    onClick={() => handlePageChange(page)}
-                                    aria-label={`Page ${page}`}
-                                    aria-current={
-                                        page === pagination.page
-                                            ? 'page'
-                                            : undefined
-                                    }
-                                >
-                                    {page}
-                                </button>
-                            ))}
-
-                            <button
-                                className="table-pagination__button"
-                                onClick={() =>
-                                    handlePageChange(pagination.page + 1)
-                                }
-                                disabled={pagination.page === totalPages}
-                                aria-label="Next page"
-                            >
-                                Next
-                            </button>
-                        </div>
-
-                        <div className="table-pagination__page-size">
-                            <label htmlFor="page-size-select">
-                                Rows per page:
-                            </label>
-                            <select
-                                id="page-size-select"
-                                value={pagination.pageSize}
-                                onChange={handlePageSizeChange}
-                                className="table-pagination__select"
-                            >
-                                <option value={5}>5</option>
-                                <option value={10}>10</option>
-                                <option value={25}>25</option>
-                                <option value={50}>50</option>
-                                <option value={100}>100</option>
-                            </select>
-                        </div>
-                    </div>
+                    <TablePagination
+                        pagination={pagination}
+                        totalRows={totalRows}
+                        totalPages={totalPages}
+                        pageRange={pageRange}
+                        onPageChange={handlePageChange}
+                        onPageSizeChange={handlePageSizeChange}
+                    />
                 )}
         </div>
     )
