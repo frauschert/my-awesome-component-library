@@ -9,7 +9,7 @@ const overrideEventDefault = (ev: Event | BaseSyntheticEvent) => {
 export default function useFileUpload() {
     const [dragging, setDragging] = useState(false)
     const [files, setFiles] = useState<FileList | null>(null)
-    const [dragEventCounter, setDragEventCounter] = useState(0)
+    const dragEventCounterRef = useRef(0)
 
     const fileUploaderInputRef = useRef<HTMLInputElement | null>(null)
 
@@ -20,7 +20,7 @@ export default function useFileUpload() {
         (event: React.DragEvent<HTMLDivElement>) => {
             overrideEventDefault(event)
 
-            setDragEventCounter((prev) => prev + 1)
+            dragEventCounterRef.current += 1
             if (event.dataTransfer.items.length > 0) {
                 setDragging(true)
             }
@@ -32,18 +32,21 @@ export default function useFileUpload() {
         (event: React.DragEvent<HTMLDivElement>) => {
             overrideEventDefault(event)
 
-            setDragEventCounter(0)
+            dragEventCounterRef.current = Math.max(
+                0,
+                dragEventCounterRef.current - 1
+            )
 
-            if (dragEventCounter === 0) {
+            if (dragEventCounterRef.current === 0) {
                 setDragging(false)
             }
         },
-        [dragEventCounter]
+        []
     )
 
     const onDrop = useCallback((event: React.DragEvent<HTMLElement>) => {
         overrideEventDefault(event)
-        setDragEventCounter(0)
+        dragEventCounterRef.current = 0
         setDragging(false)
 
         if (event.dataTransfer.items.length > 0) {

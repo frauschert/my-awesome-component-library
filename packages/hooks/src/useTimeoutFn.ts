@@ -40,7 +40,7 @@ export default function useTimeoutFn<
         set()
 
         return clear
-    })
+    }, [set, clear])
 
     return [isReady, clear, set]
 }
