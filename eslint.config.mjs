@@ -115,7 +115,7 @@ export default [
             // TypeScript rules
             ...tsPlugin.configs.recommended.rules,
             'no-undef': 'off', // TypeScript handles global and DOM type checking
-            '@typescript-eslint/no-explicit-any': 'warn',
+            '@typescript-eslint/no-explicit-any': 'error',
             '@typescript-eslint/no-unused-vars': [
                 'warn',
                 {

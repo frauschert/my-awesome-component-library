@@ -14,6 +14,11 @@ export interface WritableAtom<AtomType> extends ReadOnlyAtom<AtomType> {
 
 type AtomGetter<AtomType> = (get: <T>(a: ReadOnlyAtom<T>) => T) => AtomType
 
+type AnyReadOnlyAtom = {
+    get: () => unknown
+    subscribe: (callback: () => void, notifyImmediately?: boolean) => () => void
+}
+
 export function atom<AtomType>(initialValue: AtomType): WritableAtom<AtomType>
 export function atom<AtomType>(
     initialValue: AtomGetter<AtomType>
@@ -31,7 +36,7 @@ export function atom<AtomType>(
 
     const subscribers = new Set<(newValue: AtomType) => void>()
     // Track current dependencies and their unsubscribe functions for derived atoms
-    const dependencyMap = new Map<ReadOnlyAtom<any>, () => void>()
+    const dependencyMap = new Map<AnyReadOnlyAtom, () => void>()
     let hasActiveDeps = false
 
     // Coalesced recompute state
@@ -89,7 +94,7 @@ export function atom<AtomType>(
             recomputeState.computing = true
             let changed = false
             // Track new dependencies for this computation
-            const newDependencies = new Set<ReadOnlyAtom<any>>()
+            const newDependencies = new Set<AnyReadOnlyAtom>()
             const get = <T>(a: ReadOnlyAtom<T>): T => {
                 newDependencies.add(a)
                 return a.get()

@@ -67,7 +67,7 @@ export interface UseWebSocketReturn {
     /**
      * Send a JSON message through the WebSocket
      */
-    sendJsonMessage: (message: any) => void
+    sendJsonMessage: (message: unknown) => void
 
     /**
      * Current ready state of the WebSocket connection
@@ -247,7 +247,7 @@ export default function useWebSocket(
     }, [])
 
     const sendJsonMessage = useCallback(
-        (message: any) => {
+        (message: unknown) => {
             sendMessage(JSON.stringify(message))
         },
         [sendMessage]

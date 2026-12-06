@@ -4,7 +4,7 @@ import type { ReadOnlyAtom, WritableAtom } from './atom'
 export function useAtom<AtomType>(atom: WritableAtom<AtomType>) {
     const subscribe = useCallback(
         (onStoreChange: () => void) =>
-            atom.subscribe(onStoreChange as any, false),
+            atom.subscribe(onStoreChange, false),
         [atom]
     )
     const getSnapshot = useCallback(() => atom.get(), [atom])
@@ -18,7 +18,7 @@ export function useAtomValue<AtomType>(
 ) {
     const subscribe = useCallback(
         (onStoreChange: () => void) =>
-            atom.subscribe(onStoreChange as any, false),
+            atom.subscribe(onStoreChange, false),
         [atom]
     )
     const getSnapshot = useCallback(() => atom.get(), [atom])
@@ -41,7 +41,7 @@ export function useAtomSelector<AtomType, Selected>(
     const prevRef = useRef<Selected | undefined>(undefined)
     const subscribe = useCallback(
         (onStoreChange: () => void) =>
-            atom.subscribe(onStoreChange as any, false),
+            atom.subscribe(onStoreChange, false),
         [atom]
     )
     const getSnapshot = useCallback(() => {

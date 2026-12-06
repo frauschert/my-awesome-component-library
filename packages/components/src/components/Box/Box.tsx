@@ -2,9 +2,10 @@ import React, { forwardRef, JSX } from 'react'
 
 // Source: https://github.com/emotion-js/emotion/blob/master/packages/styled-base/types/helper.d.ts
 // A more precise version of just React.ComponentPropsWithoutRef on its own
-export type PropsOf<
-    T extends keyof JSX.IntrinsicElements | React.JSXElementConstructor<any>
-> = JSX.LibraryManagedAttributes<T, React.ComponentPropsWithoutRef<T>>
+export type PropsOf<T extends React.ElementType> = JSX.LibraryManagedAttributes<
+    T,
+    React.ComponentPropsWithoutRef<T>
+>
 
 type AsProp<T extends React.ElementType> = {
     /**
@@ -74,7 +75,12 @@ const BoxInner = <T extends React.ElementType = 'div'>(
 }
 
 // Wrap in non-generic forwardRef and cast to the callable BoxComponent signature
-const _Box = forwardRef(BoxInner as any) as unknown as BoxComponent
+const _Box = forwardRef(
+    BoxInner as React.ForwardRefRenderFunction<
+        unknown,
+        BoxProps<React.ElementType>
+    >
+) as unknown as BoxComponent
 const Box = _Box
 Box.displayName = 'Box'
 
