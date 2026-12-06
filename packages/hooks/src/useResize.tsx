@@ -312,15 +312,16 @@ export const useResize = (
 
     // Cleanup on unmount
     useEffect(() => {
+        const handlers = handlersRef.current
         return () => {
             if (resizeStateRef.current.isResizing) {
                 document.removeEventListener(
                     'pointermove',
-                    handlersRef.current.handlePointerMove
+                    handlers.handlePointerMove
                 )
                 document.removeEventListener(
                     'pointerup',
-                    handlersRef.current.handlePointerUp
+                    handlers.handlePointerUp
                 )
                 document.body.style.cursor = ''
                 document.body.style.userSelect = ''

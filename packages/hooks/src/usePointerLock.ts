@@ -127,8 +127,10 @@ const usePointerLock = <T extends HTMLElement = HTMLElement>(
             onErrorRef.current?.(new Error('Pointer lock request failed'))
         }
 
+        const targetElement = ref.current
+
         const handleMouseMove = (e: MouseEvent) => {
-            if (document.pointerLockElement !== ref.current) return
+            if (document.pointerLockElement !== targetElement) return
             setMovement({ x: e.movementX, y: e.movementY })
         }
 
@@ -141,7 +143,7 @@ const usePointerLock = <T extends HTMLElement = HTMLElement>(
             document.removeEventListener('pointerlockerror', handleError)
             document.removeEventListener('mousemove', handleMouseMove)
             // Release lock if the component unmounts while locked
-            if (document.pointerLockElement === ref.current) {
+            if (document.pointerLockElement === targetElement) {
                 document.exitPointerLock()
             }
         }

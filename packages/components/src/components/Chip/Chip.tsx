@@ -56,7 +56,7 @@ export const Chip: React.FC<ChipProps> = ({
     const isClickable = !!onClick && !disabled
     const hasLeadingElement = !!(icon || avatar)
 
-    const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const handleClick = () => {
         if (isClickable) {
             onClick()
         }

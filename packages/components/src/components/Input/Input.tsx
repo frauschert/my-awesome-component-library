@@ -42,7 +42,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>((props, ref) => {
         defaultValue: defaultValueProp,
         ...rest
     } = props
-    const [locked, setLocked] = useState(lockedProp ?? false)
+    const [locked] = useState(lockedProp ?? false)
     const [focussed, setFocussed] = useState((focussedProp && locked) || false)
     const emitLegacyTypedChange = useCallback(
         (next: string | number) => {

@@ -154,12 +154,21 @@ export const SkeletonImage = ({
 }
 
 // Compound component API
-Skeleton.Text = (props: Omit<SkeletonProps, 'variant'>) => (
+const SkeletonText: React.FC<Omit<SkeletonProps, 'variant'>> = (props) => (
     <Skeleton {...props} variant="text" />
 )
-Skeleton.Circle = (props: Omit<SkeletonProps, 'variant'>) => (
+SkeletonText.displayName = 'Skeleton.Text'
+
+const SkeletonCircle: React.FC<Omit<SkeletonProps, 'variant'>> = (props) => (
     <Skeleton {...props} variant="circular" />
 )
-Skeleton.Rectangle = (props: Omit<SkeletonProps, 'variant'>) => (
+SkeletonCircle.displayName = 'Skeleton.Circle'
+
+const SkeletonRectangle: React.FC<Omit<SkeletonProps, 'variant'>> = (props) => (
     <Skeleton {...props} variant="rectangular" />
 )
+SkeletonRectangle.displayName = 'Skeleton.Rectangle'
+
+Skeleton.Text = SkeletonText
+Skeleton.Circle = SkeletonCircle
+Skeleton.Rectangle = SkeletonRectangle

@@ -57,7 +57,6 @@ export const VirtualList = <T,>({
     const [hasReachedEnd, setHasReachedEnd] = useState(false)
 
     const totalHeight = items.length * itemHeight
-    const visibleItemCount = Math.ceil(height / itemHeight)
     const startIndex = Math.max(
         0,
         Math.floor(scrollTop / itemHeight) - overscan

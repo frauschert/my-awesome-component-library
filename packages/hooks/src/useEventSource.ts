@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 export type EventSourceReadyState = 'CONNECTING' | 'OPEN' | 'CLOSED'
 
@@ -165,6 +165,10 @@ export default function useEventSource(
 
     const events = providedEvents ?? EMPTY_EVENTS
     const eventsKey = events.join('\n')
+    const eventList = useMemo(
+        () => (eventsKey ? eventsKey.split('\n') : EMPTY_EVENTS),
+        [eventsKey]
+    )
 
     const EventSourceCtor = getEventSourceCtor()
     const isSupported = EventSourceCtor !== null
@@ -180,16 +184,11 @@ export default function useEventSource(
 
     const eventSourceRef = useRef<EventSourceInstance | null>(null)
     const cleanupListenersRef = useRef<(() => void) | null>(null)
-    const eventsRef = useRef(events)
     const onOpenRef = useRef(onOpen)
     const onMessageRef = useRef(onMessage)
     const onEventRef = useRef(onEvent)
     const onErrorRef = useRef(onError)
     const parseJsonRef = useRef(parseJson)
-
-    useEffect(() => {
-        eventsRef.current = events
-    }, [eventsKey])
 
     useEffect(() => {
         onOpenRef.current = onOpen
@@ -308,8 +307,8 @@ export default function useEventSource(
             onErrorRef.current?.(connectionError, event)
         }
 
-        if (eventsRef.current.length > 0 && eventSource.addEventListener) {
-            const listeners = eventsRef.current.map((eventName) => {
+        if (eventList.length > 0 && eventSource.addEventListener) {
+            const listeners = eventList.map((eventName) => {
                 const listener = (event: EventSourceMessageData) => {
                     handleIncomingEvent(event, eventName)
                 }
@@ -324,7 +323,7 @@ export default function useEventSource(
                 })
             }
         }
-    }, [EventSourceCtor, disconnect, eventsKey, url, withCredentials])
+    }, [EventSourceCtor, disconnect, eventList, url, withCredentials])
 
     const getEventSource = useCallback(() => {
         return eventSourceRef.current

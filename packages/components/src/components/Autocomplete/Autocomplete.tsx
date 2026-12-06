@@ -205,7 +205,7 @@ const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
                                 {noOptionsText}
                             </li>
                         ) : (
-                            filteredOptions.map((option, i) => {
+                            filteredOptions.map((option) => {
                                 const enabledIdx =
                                     enabledOptions.indexOf(option)
                                 const isActive = enabledIdx === activeIndex

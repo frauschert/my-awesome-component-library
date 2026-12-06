@@ -174,8 +174,6 @@ const AccordionItem: React.FC<AccordionItemComponentProps> = React.memo(
         isExpanded,
         onToggle,
         disabled,
-        variant,
-        size,
         expandIcon,
         collapseIcon,
         className,
