@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef, useId } from 'react'
 import { useOnClickOutside } from '@frauschert/react-hooks'
 import { classNames } from '../../utility/classnames'
 import {
@@ -97,7 +97,8 @@ export const DatePicker: React.FC<DatePickerProps> = ({
         currentMonth.getFullYear(),
         currentMonth.getMonth()
     )
-    const inputId = `datepicker-${Math.random().toString(36).substr(2, 9)}`
+    const generatedId = useId()
+    const inputId = `datepicker-${generatedId}`
 
     return (
         <div

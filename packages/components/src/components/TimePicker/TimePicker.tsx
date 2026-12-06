@@ -1,67 +1,31 @@
-import React, { forwardRef, useCallback, useRef, useState } from 'react'
+import React, { forwardRef, useCallback, useId, useRef, useState } from 'react'
 import { useOnClickOutside } from '@frauschert/react-hooks'
 import { classNames } from '../../utility/classnames'
+import { TimePickerDropdown, padTimeUnit } from './TimePickerDropdown'
+import type {
+    TimeFormat,
+    TimePickerProps,
+    TimePickerSize,
+    TimeValue,
+} from './types'
 import './TimePicker.scss'
 
-export type TimePickerSize = 'small' | 'medium' | 'large'
-export type TimeFormat = '12h' | '24h'
-
-export interface TimeValue {
-    hours: number
-    minutes: number
-}
-
-export interface TimePickerProps
-    extends Omit<
-        React.HTMLAttributes<HTMLDivElement>,
-        'onChange' | 'defaultValue'
-    > {
-    /** Current time value (controlled) */
-    value?: TimeValue
-    /** Default time (uncontrolled) */
-    defaultValue?: TimeValue
-    /** Callback when time changes */
-    onChange?: (time: TimeValue) => void
-    /** 12-hour or 24-hour format */
-    format?: TimeFormat
-    /** Minute step interval */
-    minuteStep?: number
-    /** Label text */
-    label?: string
-    /** Placeholder text */
-    placeholder?: string
-    /** Error message */
-    error?: string
-    /** Size variant */
-    size?: TimePickerSize
-    /** Whether the input is disabled */
-    disabled?: boolean
-    /** Whether the field is required */
-    required?: boolean
-    /** Min selectable time */
-    minTime?: TimeValue
-    /** Max selectable time */
-    maxTime?: TimeValue
-}
-
-function pad(n: number): string {
-    return n.toString().padStart(2, '0')
-}
+export type { TimeFormat, TimePickerProps, TimePickerSize, TimeValue }
 
 function formatTime(time: TimeValue, format: TimeFormat): string {
     if (format === '24h') {
-        return `${pad(time.hours)}:${pad(time.minutes)}`
+        return `${padTimeUnit(time.hours)}:${padTimeUnit(time.minutes)}`
     }
     const period = time.hours >= 12 ? 'PM' : 'AM'
     const h12 = time.hours % 12 || 12
-    return `${pad(h12)}:${pad(time.minutes)} ${period}`
+    return `${padTimeUnit(h12)}:${padTimeUnit(time.minutes)} ${period}`
 }
 
 function timeToMinutes(t: TimeValue): number {
     return t.hours * 60 + t.minutes
 }
 
-const ClockIcon = () => (
+const ClockIcon: React.FC = () => (
     <svg
         width="16"
         height="16"
@@ -107,6 +71,8 @@ const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
 
         const [isOpen, setIsOpen] = useState(false)
         const containerRef = useRef<HTMLDivElement>(null)
+        const generatedId = useId()
+        const inputId = `timepicker-${generatedId}`
 
         const setValue = useCallback(
             (time: TimeValue) => {
@@ -126,18 +92,15 @@ const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
             [minTime, maxTime]
         )
 
-        // Close on outside click
         useOnClickOutside(containerRef, () => {
             if (isOpen) setIsOpen(false)
         })
 
-        // Generate hour options
         const hours = Array.from(
             { length: format === '24h' ? 24 : 12 },
             (_, i) => (format === '24h' ? i : i + 1)
         )
 
-        // Generate minute options
         const minutes: number[] = []
         for (let m = 0; m < 60; m += minuteStep) {
             minutes.push(m)
@@ -146,11 +109,13 @@ const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
         const handleHourSelect = (h: number) => {
             let hour = h
             if (format === '12h' && current) {
-                // Preserve AM/PM
                 const wasPM = current.hours >= 12
-                if (wasPM && h !== 12) hour = h + 12
+                if (wasPM && h < 12) hour = h + 12
                 else if (!wasPM && h === 12) hour = 0
+            } else if (format === '12h' && h === 12) {
+                hour = 0
             }
+
             const newTime = { hours: hour, minutes: current?.minutes ?? 0 }
             if (!isTimeDisabled(newTime)) setValue(newTime)
         }
@@ -200,7 +165,7 @@ const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
                 {...rest}
             >
                 {label && (
-                    <label className="timepicker__label">
+                    <label htmlFor={inputId} className="timepicker__label">
                         {label}
                         {required && (
                             <span className="timepicker__required">*</span>
@@ -212,6 +177,7 @@ const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
                     onClick={() => !disabled && setIsOpen(!isOpen)}
                 >
                     <input
+                        id={inputId}
                         type="text"
                         className="timepicker__input"
                         value={displayValue}
@@ -239,139 +205,15 @@ const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
                     </div>
                 </div>
                 {isOpen && (
-                    <div className="timepicker__dropdown" role="listbox">
-                        <div className="timepicker__columns">
-                            <div
-                                className="timepicker__column"
-                                role="group"
-                                aria-label="Hours"
-                            >
-                                <div className="timepicker__column-header">
-                                    Hr
-                                </div>
-                                <div className="timepicker__scroll">
-                                    {hours.map((h) => {
-                                        const isSelected =
-                                            current &&
-                                            (format === '24h'
-                                                ? current.hours === h
-                                                : current.hours % 12 ===
-                                                      h % 12 ||
-                                                  (h === 12 &&
-                                                      current.hours % 12 === 0))
-                                        return (
-                                            <button
-                                                key={h}
-                                                type="button"
-                                                className={classNames(
-                                                    'timepicker__option',
-                                                    isSelected &&
-                                                        'timepicker__option--selected'
-                                                )}
-                                                onClick={() =>
-                                                    handleHourSelect(h)
-                                                }
-                                                role="option"
-                                                aria-selected={!!isSelected}
-                                            >
-                                                {pad(h)}
-                                            </button>
-                                        )
-                                    })}
-                                </div>
-                            </div>
-                            <div
-                                className="timepicker__column"
-                                role="group"
-                                aria-label="Minutes"
-                            >
-                                <div className="timepicker__column-header">
-                                    Min
-                                </div>
-                                <div className="timepicker__scroll">
-                                    {minutes.map((m) => {
-                                        const isSelected =
-                                            current && current.minutes === m
-                                        return (
-                                            <button
-                                                key={m}
-                                                type="button"
-                                                className={classNames(
-                                                    'timepicker__option',
-                                                    isSelected &&
-                                                        'timepicker__option--selected'
-                                                )}
-                                                onClick={() =>
-                                                    handleMinuteSelect(m)
-                                                }
-                                                role="option"
-                                                aria-selected={!!isSelected}
-                                            >
-                                                {pad(m)}
-                                            </button>
-                                        )
-                                    })}
-                                </div>
-                            </div>
-                            {format === '12h' && (
-                                <div
-                                    className="timepicker__column timepicker__column--period"
-                                    role="group"
-                                    aria-label="Period"
-                                >
-                                    <div className="timepicker__column-header">
-                                        &nbsp;
-                                    </div>
-                                    <div className="timepicker__scroll">
-                                        <button
-                                            type="button"
-                                            className={classNames(
-                                                'timepicker__option',
-                                                current &&
-                                                    current.hours < 12 &&
-                                                    'timepicker__option--selected'
-                                            )}
-                                            onClick={() => {
-                                                if (
-                                                    current &&
-                                                    current.hours >= 12
-                                                )
-                                                    handlePeriodToggle()
-                                            }}
-                                            role="option"
-                                            aria-selected={
-                                                !!current && current.hours < 12
-                                            }
-                                        >
-                                            AM
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className={classNames(
-                                                'timepicker__option',
-                                                current &&
-                                                    current.hours >= 12 &&
-                                                    'timepicker__option--selected'
-                                            )}
-                                            onClick={() => {
-                                                if (
-                                                    current &&
-                                                    current.hours < 12
-                                                )
-                                                    handlePeriodToggle()
-                                            }}
-                                            role="option"
-                                            aria-selected={
-                                                !!current && current.hours >= 12
-                                            }
-                                        >
-                                            PM
-                                        </button>
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                    </div>
+                    <TimePickerDropdown
+                        format={format}
+                        hours={hours}
+                        minutes={minutes}
+                        current={current}
+                        onHourSelect={handleHourSelect}
+                        onMinuteSelect={handleMinuteSelect}
+                        onPeriodToggle={handlePeriodToggle}
+                    />
                 )}
                 {error && (
                     <span className="timepicker__error" role="alert">

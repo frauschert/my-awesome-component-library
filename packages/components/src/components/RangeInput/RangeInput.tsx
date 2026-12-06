@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef, useEffect } from 'react'
+import React, { useState, useCallback, useEffect, useId } from 'react'
 import { classNames } from '../../utility/classnames'
 import { useDebounceEffect } from '@frauschert/react-hooks'
 import './range-input.scss'
@@ -99,9 +99,8 @@ function RangeInput(props: RangeInputProps) {
 
     const [isDragging, setIsDragging] = useState(false)
     const [showTooltipState, setShowTooltipState] = useState(false)
-    const inputId = useRef(
-        id || `range-input-${Math.random().toString(36).substr(2, 9)}`
-    )
+    const generatedId = useId()
+    const inputId = id || `range-input-${generatedId}`
 
     // Clamp value to valid range and snap to step
     const clampAndSnap = useCallback(
@@ -209,7 +208,7 @@ function RangeInput(props: RangeInputProps) {
             )}
         >
             {label && (
-                <label htmlFor={inputId.current} className="range-input__label">
+                <label htmlFor={inputId} className="range-input__label">
                     {label}
                 </label>
             )}
@@ -224,7 +223,7 @@ function RangeInput(props: RangeInputProps) {
                 <div className="range-input__slider-container">
                     <input
                         type="range"
-                        id={inputId.current}
+                        id={inputId}
                         className="range-input__slider"
                         min={min}
                         max={max}

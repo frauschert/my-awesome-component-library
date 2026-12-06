@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react'
+import React, { useState, useRef, useEffect, useId } from 'react'
 import { useOnClickOutside } from '@frauschert/react-hooks'
 import { classNames } from '../../utility/classnames'
 import './ColorPicker.scss'
@@ -109,7 +109,8 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
         setIsOpen(false)
     }
 
-    const inputId = `colorpicker-${Math.random().toString(36).substr(2, 9)}`
+    const generatedId = useId()
+    const inputId = `colorpicker-${generatedId}`
 
     return (
         <div

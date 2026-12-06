@@ -4,4 +4,4 @@ export type {
     TimePickerSize,
     TimeFormat,
     TimeValue,
-} from './TimePicker'
+} from './types'
