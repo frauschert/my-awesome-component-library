@@ -12,7 +12,7 @@
         "build": "yarn workspace @frauschert/react-hooks build && yarn workspace @frauschert/my-awesome-component-library build",
         "test": "yarn workspaces run test",
         "coverage": "yarn workspaces run coverage",
-        "lint": "eslint .",
+        "lint": "eslint . --max-warnings=0",
         "typecheck": "tsc -b",
         "storybook": "yarn workspace @frauschert/my-awesome-component-library storybook",
         "build-storybook": "yarn workspace @frauschert/my-awesome-component-library build-storybook"

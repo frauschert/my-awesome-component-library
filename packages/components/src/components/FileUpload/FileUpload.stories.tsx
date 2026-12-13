@@ -1,6 +1,6 @@
 import React from 'react'
 import { Meta, StoryObj } from '@storybook/react-vite'
-import FileUpload, { FileUploadProps } from './FileUpload'
+import FileUpload from './FileUpload'
 
 const meta: Meta<typeof FileUpload> = {
     title: 'Components/FileUpload/FileUpload',

@@ -20,6 +20,14 @@ const config: Config = {
         '!<rootDir>/src/**/types.ts',
         '!<rootDir>/src/**/index.ts',
     ],
+    coverageThreshold: {
+        global: {
+            statements: 82,
+            branches: 78,
+            functions: 84,
+            lines: 83,
+        },
+    },
 }
 
 export default config

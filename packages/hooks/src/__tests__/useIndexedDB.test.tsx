@@ -83,7 +83,7 @@ describe('useIndexedDB', () => {
             return new MockIDBTransaction(mockObjectStore)
         })
 
-        mockOpen = jest.fn((dbName: string, version: number) => {
+        mockOpen = jest.fn((_dbName: string, _version: number) => {
             const request = new MockIDBRequest(mockDB) as any
             request.onupgradeneeded = null
             setTimeout(() => {

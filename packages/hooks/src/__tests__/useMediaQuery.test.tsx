@@ -20,7 +20,6 @@ describe('useMediaQuery', () => {
     })
 
     it('should return initial match state', () => {
-        // eslint-disable-next-line no-unused-vars
         const listeners: Array<(event: MockMediaQueryListEvent) => void> = []
 
         matchMediaMock.mockImplementation((query: string) => ({
@@ -56,7 +55,6 @@ describe('useMediaQuery', () => {
 
     it('should update when media query match changes', () => {
         let currentMatches = false
-        // eslint-disable-next-line no-unused-vars
         const listeners: Array<(event: MockMediaQueryListEvent) => void> = []
 
         matchMediaMock.mockImplementation((query: string) => ({

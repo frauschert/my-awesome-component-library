@@ -72,7 +72,7 @@ describe('Ellipsis', () => {
     test('applies custom speed', () => {
         const { container } = render(<Ellipsis speed={1.5} />)
 
-        const spinner = screen.getByRole('status')
+        expect(screen.getByRole('status')).toBeInTheDocument()
         // Speed affects animation duration: 0.6 / 1.5 = 0.4
         const dots = container.querySelectorAll('.ellipsis > div')
         expect(dots.length).toBe(4)

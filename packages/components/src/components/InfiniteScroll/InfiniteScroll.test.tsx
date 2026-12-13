@@ -11,7 +11,6 @@ const mockObserve = jest.fn()
 const mockUnobserve = jest.fn()
 const mockDisconnect = jest.fn()
 
-// eslint-disable-next-line no-unused-vars
 let intersectionCallback: (entries: IntersectionObserverEntry[]) => void
 
 beforeEach(() => {

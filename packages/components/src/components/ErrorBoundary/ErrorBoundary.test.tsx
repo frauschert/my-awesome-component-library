@@ -99,7 +99,7 @@ describe('ErrorBoundary', () => {
     it('exposes resetError via render-prop fallback', () => {
         const onReset = jest.fn()
         shouldThrow = true
-        const { rerender } = render(
+        render(
             <ErrorBoundary
                 onReset={onReset}
                 fallback={({ resetError }) => (

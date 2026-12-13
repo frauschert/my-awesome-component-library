@@ -27,7 +27,7 @@
         "build": "vite build",
         "test": "jest",
         "coverage": "jest --coverage",
-        "lint": "eslint .",
+        "lint": "eslint . --max-warnings=0",
         "lint:fix": "eslint . --fix"
     },
     "dependencies": {

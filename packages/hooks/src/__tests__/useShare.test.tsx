@@ -134,7 +134,7 @@ describe('useShare', () => {
         await act(async () => {
             try {
                 await result.current.share({ title: 'Test' })
-            } catch (err) {
+            } catch {
                 // Expected to throw
             }
         })
@@ -162,7 +162,7 @@ describe('useShare', () => {
         await act(async () => {
             try {
                 await result.current.share({ title: 'Test' })
-            } catch (err) {
+            } catch {
                 // Expected to throw
             }
         })

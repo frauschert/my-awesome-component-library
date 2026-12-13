@@ -117,7 +117,7 @@ export default [
             'no-undef': 'off', // TypeScript handles global and DOM type checking
             '@typescript-eslint/no-explicit-any': 'error',
             '@typescript-eslint/no-unused-vars': [
-                'warn',
+                'error',
                 {
                     argsIgnorePattern: '^_',
                     varsIgnorePattern: '^_',
@@ -130,16 +130,16 @@ export default [
             ...reactPlugin.configs.recommended.rules,
             'react/react-in-jsx-scope': 'off', // Not needed in React 17+
             'react/prop-types': 'off', // Using TypeScript
-            'react/display-name': 'warn',
+            'react/display-name': 'error',
 
             // React Hooks rules (CRITICAL for catching useEffect issues)
             'react-hooks/rules-of-hooks': 'error',
-            'react-hooks/exhaustive-deps': 'warn',
+            'react-hooks/exhaustive-deps': 'error',
 
             // General best practices
             'no-console': ['warn', { allow: ['warn', 'error'] }],
-            'no-debugger': 'warn',
-            'prefer-const': 'warn',
+            'no-debugger': 'error',
+            'prefer-const': 'error',
             'no-var': 'error',
             'no-redeclare': 'off', // Conflicts with TypeScript function overloads
             '@typescript-eslint/no-redeclare': 'off', // Allow TypeScript overloads

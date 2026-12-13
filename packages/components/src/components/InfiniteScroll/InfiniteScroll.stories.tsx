@@ -36,15 +36,13 @@ const generateItems = (start: number, count: number) => {
 const fetchItems = (
     page: number,
     pageSize: number = 10
-): Promise<typeof items> => {
+): Promise<ReturnType<typeof generateItems>> => {
     return new Promise((resolve) => {
         setTimeout(() => {
             resolve(generateItems(page * pageSize, pageSize))
         }, 1000)
     })
 }
-
-const items = generateItems(0, 10)
 
 /**
  * Basic infinite scroll that loads more items when scrolling down.

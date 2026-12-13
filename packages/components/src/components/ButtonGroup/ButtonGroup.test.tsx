@@ -168,7 +168,7 @@ describe('ButtonGroup', () => {
         })
 
         it('should display selected button with selected class', () => {
-            const { container } = render(
+            render(
                 <ButtonGroup
                     buttons={basicButtons}
                     selectionMode="single"
@@ -360,7 +360,7 @@ describe('ButtonGroup', () => {
 
     describe('Uncontrolled Mode', () => {
         it('should work with defaultSelected', () => {
-            const { container } = render(
+            render(
                 <ButtonGroup
                     buttons={basicButtons}
                     selectionMode="single"
@@ -372,9 +372,7 @@ describe('ButtonGroup', () => {
         })
 
         it('should update selection internally', () => {
-            const { container } = render(
-                <ButtonGroup buttons={basicButtons} selectionMode="single" />
-            )
+            render(<ButtonGroup buttons={basicButtons} selectionMode="single" />)
             fireEvent.click(screen.getByText('Button 1'))
             const button1 = screen.getByText('Button 1').closest('button')
             expect(button1).toHaveClass('button-group__button--selected')
@@ -383,13 +381,13 @@ describe('ButtonGroup', () => {
 
     describe('First and Last Button Classes', () => {
         it('should add first class to first button', () => {
-            const { container } = render(<ButtonGroup buttons={basicButtons} />)
+            render(<ButtonGroup buttons={basicButtons} />)
             const button1 = screen.getByText('Button 1').closest('button')
             expect(button1).toHaveClass('button-group__button--first')
         })
 
         it('should add last class to last button', () => {
-            const { container } = render(<ButtonGroup buttons={basicButtons} />)
+            render(<ButtonGroup buttons={basicButtons} />)
             const button3 = screen.getByText('Button 3').closest('button')
             expect(button3).toHaveClass('button-group__button--last')
         })

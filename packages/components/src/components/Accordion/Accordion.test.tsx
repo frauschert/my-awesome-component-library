@@ -329,7 +329,7 @@ describe('Accordion', () => {
             })
             const preventDefaultSpy = jest.spyOn(event, 'preventDefault')
 
-            firstButton.dispatchEvent(event)
+            fireEvent(firstButton, event)
 
             expect(preventDefaultSpy).toHaveBeenCalled()
         })

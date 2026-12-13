@@ -166,7 +166,7 @@ describe('Table Component', () => {
 
         it('toggles sort direction', () => {
             const handleSortChange = jest.fn()
-            const { rerender } = renderWithTheme(
+            renderWithTheme(
                 <Table
                     rowDefinitions={testRows}
                     columnDefinitions={testColumns}

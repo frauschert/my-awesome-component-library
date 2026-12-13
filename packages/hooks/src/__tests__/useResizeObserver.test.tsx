@@ -40,7 +40,7 @@ describe('useResizeObserver', () => {
     it('should observe element when ref is set', () => {
         const element = document.createElement('div')
 
-        const { result } = renderHook(() => {
+        renderHook(() => {
             const ref = useRef<HTMLDivElement>(element)
             return useResizeObserver(ref)
         })

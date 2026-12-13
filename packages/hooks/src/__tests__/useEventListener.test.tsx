@@ -1,5 +1,5 @@
 import { renderHook } from '@testing-library/react'
-import { RefObject, createRef } from 'react'
+import { RefObject } from 'react'
 import useEventListener from '../useEventListener'
 
 describe('useEventListener', () => {

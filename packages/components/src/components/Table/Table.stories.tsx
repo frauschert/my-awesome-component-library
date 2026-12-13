@@ -5,7 +5,6 @@ import type {
     ColumnDefinitionType,
     RowDefinitionType,
     SortConfig,
-    TableProps,
     PaginationConfig,
 } from './types'
 
@@ -32,14 +31,6 @@ type User = {
     status: 'Active' | 'Inactive'
     joinDate: Date
     salary: number
-}
-
-type Product = {
-    name: string
-    category: string
-    price: number
-    stock: number
-    available: boolean
 }
 
 // Sample data

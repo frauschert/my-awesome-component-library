@@ -145,7 +145,7 @@ describe('useSearchParam', () => {
         window.history.pushState({}, '', '?tab=home#section1')
 
         function TestComponent() {
-            const [tab, setTab] = useSearchParam('tab')
+            const [, setTab] = useSearchParam('tab')
 
             return (
                 <div>
@@ -300,7 +300,7 @@ describe('useSearchParam', () => {
 
     it('should encode special characters when setting', async () => {
         function TestComponent() {
-            const [text, setText] = useSearchParam('text')
+            const [, setText] = useSearchParam('text')
 
             return (
                 <div>

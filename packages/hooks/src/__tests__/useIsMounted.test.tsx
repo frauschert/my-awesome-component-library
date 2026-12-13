@@ -33,13 +33,11 @@ describe('useIsMounted', () => {
     })
 
     it('prevents state updates after unmount', async () => {
-        let isMountedCheck: (() => boolean) | null = null
         let setValue: ((value: string) => void) | null = null
         const setState = jest.fn()
 
         const { unmount } = renderHook(() => {
             const isMounted = useIsMounted()
-            isMountedCheck = isMounted
 
             // Simulate a setState function
             setValue = (value: string) => {
@@ -105,7 +103,7 @@ describe('useIsMounted', () => {
     })
 
     it('handles rapid mount/unmount cycles', () => {
-        const { result, unmount, rerender } = renderHook(() => useIsMounted())
+        const { result, unmount } = renderHook(() => useIsMounted())
 
         expect(result.current()).toBe(true)
 
@@ -119,7 +117,6 @@ describe('useIsMounted', () => {
         const { unmount } = renderHook(() => {
             const isMounted = useIsMounted()
 
-            // eslint-disable-next-line react-hooks/rules-of-hooks
             useEffect(() => {
                 return () => {
                     cleanupValue = isMounted()
@@ -142,7 +139,6 @@ describe('useIsMounted', () => {
             const isMounted = useIsMounted()
 
             // Simulate useEffect with fetch
-            // eslint-disable-next-line react-hooks/rules-of-hooks
             useEffect(() => {
                 mockFetch().then((result) => {
                     if (isMounted()) {
@@ -171,7 +167,6 @@ describe('useIsMounted', () => {
         renderHook(() => {
             const isMounted = useIsMounted()
 
-            // eslint-disable-next-line react-hooks/rules-of-hooks
             useEffect(() => {
                 mockFetch().then((result) => {
                     if (isMounted()) {

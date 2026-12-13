@@ -14,7 +14,7 @@ type Story = StoryObj<typeof Input>
 
 export const NumberInput: Story = {
     args: {},
-    render: (args) => (
+    render: () => (
         <NumberField
             label="Amount"
             helperText="Enter a number"

@@ -82,7 +82,7 @@ describe('usePermission', () => {
     // -----------------------------------------------------------------------
 
     test('initial state before query resolves', () => {
-        const { result } = renderHook(() => usePermission('camera'))
+        const { result, unmount } = renderHook(() => usePermission('camera'))
 
         // Before async query resolves: state is null, loading is true
         expect(result.current.state).toBeNull()
@@ -92,6 +92,7 @@ describe('usePermission', () => {
         expect(result.current.isPrompt).toBe(false)
         expect(result.current.error).toBeNull()
         expect(result.current.isSupported).toBe(true)
+        unmount()
     })
 
     test('resolves to prompt state on mount', async () => {
@@ -233,11 +234,9 @@ describe('usePermission', () => {
     })
 
     test('cleans up event listener on unmount', async () => {
-        const { unmount } = renderHook(() => usePermission('camera'))
+        const { result, unmount } = renderHook(() => usePermission('camera'))
 
-        await waitFor(() =>
-            expect(mockNav._statusMap.has('camera')).toBe(true)
-        )
+        await waitFor(() => expect(result.current.loading).toBe(false))
 
         const status = mockNav._statusMap.get('camera')!
         const removeEventListenerSpy = jest.spyOn(status, 'removeEventListener')

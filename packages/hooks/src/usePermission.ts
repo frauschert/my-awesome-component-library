@@ -168,6 +168,7 @@ export function usePermission(
             return
         }
 
+        let cancelled = false
         let status: PermissionStatus | null = null
         let listener: (() => void) | null = null
 
@@ -176,10 +177,13 @@ export function usePermission(
             setError(null)
 
             try {
-                status = await navigator.permissions.query({
+                const queriedStatus = await navigator.permissions.query({
                     name: permissionName as PermissionDescriptor['name'],
                 })
 
+                if (cancelled) return
+
+                status = queriedStatus
                 handleStateChange(status.state as PermissionState)
 
                 listener = () => {
@@ -190,21 +194,26 @@ export function usePermission(
 
                 status.addEventListener('change', listener)
             } catch (err) {
-                setError(
-                    err instanceof Error
-                        ? err
-                        : new Error(
-                              `Failed to query permission: ${permissionName}`
-                          )
-                )
+                if (!cancelled) {
+                    setError(
+                        err instanceof Error
+                            ? err
+                            : new Error(
+                                  `Failed to query permission: ${permissionName}`
+                              )
+                    )
+                }
             } finally {
-                setLoading(false)
+                if (!cancelled) {
+                    setLoading(false)
+                }
             }
         }
 
         run()
 
         return () => {
+            cancelled = true
             if (status && listener) {
                 status.removeEventListener('change', listener)
             }

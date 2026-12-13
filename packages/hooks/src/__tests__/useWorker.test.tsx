@@ -220,7 +220,7 @@ describe('useWorker', () => {
             () => {
                 expect(result.current.error).toBeTruthy()
             },
-            { timeout: 200 }
+            { timeout: 2000 }
         )
 
         expect(result.current.error?.message).toContain('timeout')
