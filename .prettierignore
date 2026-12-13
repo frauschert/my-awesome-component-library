@@ -2,3 +2,5 @@ node_modules
 # Ignore artifacts:
 build
 coverage
+lib
+storybook-static
