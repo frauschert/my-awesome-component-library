@@ -48,11 +48,4 @@ export default defineConfig({
         sourcemap: true,
         emptyOutDir: true,
     },
-    css: {
-        preprocessorOptions: {
-            scss: {
-                silenceDeprecations: ['legacy-js-api'],
-            },
-        },
-    },
 })

@@ -9,5 +9,6 @@
     "typescript.inlayHints.parameterNames.enabled": "all",
     "typescript.referencesCodeLens.enabled": true,
     "typescript.referencesCodeLens.showOnAllFunctions": true,
-    "editor.linkedEditing": true
+    "editor.linkedEditing": true,
+    "antigravity.enableInlineDiff": true
 }
